@@ -638,6 +638,23 @@ var GP = (function(){
     } finally { URL.revokeObjectURL(loaded.url); }
   }
 
+  /* Ảnh đại diện dòng họ (vòng tròn cạnh tiêu đề) */
+  async function setSiteAvatar(file){
+    var loaded = await loadImage(file);
+    try {
+      var r = await resize(loaded, cfg.avatarMax || 512, true);
+      var up = await uploadBlob(r.blob, 'cover');
+      var old = siteSettings.avatar_key;
+      await saveSettings({ avatar_url:up.url, avatar_key:up.key });
+      deleteMedia(old);
+    } finally { URL.revokeObjectURL(loaded.url); }
+  }
+  async function removeSiteAvatar(){
+    var old = siteSettings.avatar_key;
+    await saveSettings({ avatar_url:null, avatar_key:null });
+    deleteMedia(old);
+  }
+
   /* Nạp dữ liệu mẫu vào database đang trống (để thử nhanh) */
   async function importSample(){
     if (!window.gpSampleRows) throw new Error('Thiếu file sample-data.js');
@@ -668,7 +685,7 @@ var GP = (function(){
     savePerson:savePerson, addChild:addChild, addSpouse:addSpouse, addParent:addParent, moveChild:moveChild, detachChild:detachChild,
     updateUnion:updateUnion, deletePerson:deletePerson, setAvatar:setAvatar, removeAvatar:removeAvatar,
     saveEvent:saveEvent, deleteEvent:deleteEvent, addPhotos:addPhotos, updatePhoto:updatePhoto, deletePhoto:deletePhoto,
-    saveSettings:saveSettings, setCover:setCover, importSample:importSample,
+    saveSettings:saveSettings, setCover:setCover, setSiteAvatar:setSiteAvatar, removeSiteAvatar:removeSiteAvatar, importSample:importSample,
     get mode(){ return mode; }, get error(){ return loadError; }, get raw(){ return raw; },
     get mediaReady(){ return mode === 'demo' || !!cfg.mediaUrl || !!window.supabaseClient; }
   };

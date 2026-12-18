@@ -210,9 +210,17 @@ var GPAdmin = (function(){
       + '<h3 class="gp-modal-title">Thông tin trang</h3>'
       + '<form class="gp-form-grid one"><label>Tiêu đề<input class="gp-input" name="title" value="' + esc(siteSettings.title || '') + '"></label>'
       + '<label>Dòng phụ (để trống = tự ghi "Con cháu …" theo tên các cụ)<input class="gp-input" name="subtitle" value="' + esc(siteSettings.subtitle || '') + '"></label>'
+      + (siteSettings.avatar_url ? '<button type="button" class="tool-btn secondary" data-rm-site-avatar>Bỏ ảnh đại diện (về biểu tượng cây)</button>' : '')
       + '<div class="gp-modal-actions"><button type="submit" class="tool-btn primary">Lưu</button></div></form>', 'small');
     var form = ov.querySelector('form');
-    ov.addEventListener('click', function(e){ if (e.target === ov || e.target.closest('[data-close]')) ov.remove(); });
+    ov.addEventListener('click', async function(e){
+      if (e.target === ov || e.target.closest('[data-close]')) { ov.remove(); return; }
+      if (e.target.closest('[data-rm-site-avatar]')) {
+        ov.remove();
+        await busy('Đang lưu…', function(){ return GP.removeSiteAvatar(); });
+        toast('Đã bỏ ảnh đại diện', 'ok');
+      }
+    });
     form.addEventListener('submit', async function(e){
       e.preventDefault();
       await busy('Đang lưu…', function(){ return GP.saveSettings({ title:form.title.value.trim(), subtitle:form.subtitle.value.trim() }); });
@@ -793,6 +801,8 @@ var GPAdmin = (function(){
         if (kind === 'album') { detailTab = 'photos'; renderDetail(); }
       } else if (kind === 'cover') {
         await busy('Đang tải ảnh bìa…', function(){ return GP.setCover(files[0]); });
+      } else if (kind === 'site-avatar') {
+        await busy('Đang tải ảnh đại diện…', function(){ return GP.setSiteAvatar(files[0]); });
       }
       toast('Đã tải ' + files.length + ' ảnh', 'ok');
     } catch (err) { toast(err.message, 'err'); }

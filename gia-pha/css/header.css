@@ -71,6 +71,16 @@
   display:grid;place-items:center;
 }
 .profile-avatar svg{width:74%;height:74%}
+/* Ảnh đại diện thật (admin tải lên) phủ kín vòng tròn */
+.profile-avatar .site-avatar-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-avatar.has-photo .site-avatar-default{display:none}
+.avatar-btn{
+  position:absolute;right:2%;bottom:4%;z-index:3;width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;cursor:pointer;color:#1d2a27;
+  background:rgba(255,255,255,.92);border:2px solid var(--paper);box-shadow:0 4px 14px rgba(0,0,0,.25);
+}
+.avatar-btn:hover{background:#fff;color:var(--son)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .profile-info{flex:1;min-width:0;padding-top:16px}
 .profile-info h1{
   font-family:var(--font-serif);font-weight:800;letter-spacing:.2px;

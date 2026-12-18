@@ -24,9 +24,18 @@ function renderHeader(){
   var sub = siteSettings.subtitle;
   if (!sub && roots.length) {
     var top = [roots[0]].concat(roots[0].spouseIds.map(function(id){ return people[id]; }));
-    sub = 'Con cháu <b>' + top.map(function(p){ return esc(p.name); }).join(' · ') + '</b>';
+    sub = 'Con cháu cụ <b>' + top.map(function(p){ return esc(p.name); }).join(' · ') + '</b>';
   } else sub = esc(sub || '');
   document.querySelector('.profile-sub').innerHTML = sub;
+
+  // Ảnh đại diện dòng họ: ảnh thật nếu admin đã tải lên, không thì biểu tượng cây
+  var av = document.getElementById('siteAvatar'), avImg = document.getElementById('siteAvatarImg');
+  if (siteSettings.avatar_url) {
+    if (avImg.getAttribute('src') !== siteSettings.avatar_url) avImg.src = siteSettings.avatar_url;
+    avImg.hidden = false; av.classList.add('has-photo');
+  } else {
+    avImg.hidden = true; avImg.removeAttribute('src'); av.classList.remove('has-photo');
+  }
 
   var exportAll = document.querySelector('[data-exp-value="all"] small');
   if (exportAll) exportAll.textContent = 'Mở hết ' + maxGen + ' đời, đủ ' + branches.length + ' chi trong một khung';
