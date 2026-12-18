@@ -1,0 +1,245 @@
+/* =========================================================
+   heritage.css — Gian thờ gia huấn (bản gọn): hoành phi "Uống nước nhớ nguồn",
+   đôi câu đối sơn son thếp vàng hai bên, bảng gia huấn giấy dó ở giữa
+   (ca dao · lời dạy cha ông · cội nguồn & địa phận).
+   Kích thước được nén để cả khối chỉ cao chừng một nửa khung cây gia phả.
+   ========================================================= */
+
+.heritage{margin-top:18px;scroll-margin-top:calc(var(--nav-h) + 12px)}
+
+/* ---------- Nền gỗ sơn son ---------- */
+.altar{
+  position:relative;overflow:hidden;border-radius:18px;
+  padding:14px clamp(12px,1.6vw,24px) 16px;
+  color:var(--gilt);
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(232,194,113,.20), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(0,0,0,.35), transparent 70%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.022) 0 2px, transparent 2px 12px),
+    linear-gradient(160deg,#64180f 0%,#43100a 55%,#2c0a06 100%);
+  box-shadow:
+    0 14px 34px rgba(60,15,8,.28),
+    inset 0 0 0 1px rgba(232,194,113,.55),
+    inset 0 0 0 6px rgba(0,0,0,.16),
+    inset 0 0 0 7px rgba(232,194,113,.38);
+}
+/* Hoa văn góc thếp vàng */
+.altar-corner{position:absolute;width:26px;height:26px;pointer-events:none;border:1.5px solid var(--gilt);opacity:.75}
+.altar-corner::after{content:"";position:absolute;width:5px;height:5px;background:var(--gilt);transform:rotate(45deg)}
+.altar-corner.tl{left:12px;top:12px;border-right:0;border-bottom:0;border-top-left-radius:7px}
+.altar-corner.tr{right:12px;top:12px;border-left:0;border-bottom:0;border-top-right-radius:7px}
+.altar-corner.bl{left:12px;bottom:12px;border-right:0;border-top:0;border-bottom-left-radius:7px}
+.altar-corner.br{right:12px;bottom:12px;border-left:0;border-top:0;border-bottom-right-radius:7px}
+.altar-corner.tl::after{left:4px;top:4px}
+.altar-corner.tr::after{right:4px;top:4px}
+.altar-corner.bl::after{left:4px;bottom:4px}
+.altar-corner.br::after{right:4px;bottom:4px}
+
+/* ---------- Hoành phi ---------- */
+.hoanh-phi{
+  position:relative;max-width:560px;margin:0 auto 12px;
+  padding:6px 54px 7px;text-align:center;border-radius:9px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(232,194,113,.14), transparent 70%),
+    linear-gradient(180deg,#2f0d08,#1a0604);
+  box-shadow:
+    inset 0 0 0 1.5px var(--gilt),
+    inset 0 0 0 5px #1a0604,
+    inset 0 0 0 6px rgba(232,194,113,.55),
+    0 8px 18px rgba(0,0,0,.4);
+}
+/* Hai đầu cuốn thư */
+.hoanh-phi::before,.hoanh-phi::after{
+  content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;
+  border:1.5px solid var(--gilt);
+  background:radial-gradient(circle,var(--gilt) 0 2px,transparent 3px),radial-gradient(circle,#3a120b,#1a0604);
+}
+.hoanh-phi::before{left:16px}
+.hoanh-phi::after{right:16px}
+.hp-han{
+  display:block;font-family:"Noto Serif TC","Microsoft JhengHei","PMingLiU",serif;font-size:10.5px;
+  letter-spacing:.7em;margin-right:-.7em;line-height:1.3;color:rgba(232,194,113,.72);
+}
+.hoanh-phi h2{
+  margin:0;padding:.2em 0 .04em;font-family:var(--font-serif);font-weight:800;text-transform:uppercase;
+  font-size:clamp(17px,1.6vw,24px);line-height:1.2;letter-spacing:.06em;
+  background:linear-gradient(180deg,#fff3c9 0%,#f0cf7f 45%,#b8862f 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.55));
+}
+.hp-sub{display:block;font-size:9.5px;font-weight:600;letter-spacing:.22em;line-height:1.3;text-transform:uppercase;color:rgba(232,194,113,.7)}
+
+/* ---------- Bố cục: câu đối | bảng gia huấn | câu đối ---------- */
+.altar-body{
+  display:grid;align-items:stretch;gap:clamp(10px,1.3vw,20px);
+  grid-template-columns:clamp(54px,4.2vw,72px) minmax(0,1fr) clamp(54px,4.2vw,72px);
+  grid-template-areas:"duoi center tren";
+}
+/* Vế trên treo bên phải, vế dưới bên trái — đúng lối treo câu đối truyền thống */
+.cau-doi--tren{grid-area:tren}
+.cau-doi--duoi{grid-area:duoi}
+.gia-huan{grid-area:center}
+
+/* ---------- Câu đối ---------- */
+.cau-doi{position:relative;display:flex;flex-direction:column;padding:7px 0;margin:0}
+/* Trục cuốn gỗ ở hai đầu */
+.cau-doi::before,.cau-doi::after{
+  content:"";position:absolute;left:-6px;right:-6px;height:9px;border-radius:6px;z-index:1;
+  background:linear-gradient(180deg,#8a5a2b,#4a2a12 60%,#2e1a0b);
+  box-shadow:0 2px 6px rgba(0,0,0,.45), inset 0 0 0 1px rgba(232,194,113,.55);
+}
+.cau-doi::before{top:0}
+.cau-doi::after{bottom:0}
+.cd-panel{
+  flex:1;list-style:none;margin:0;padding:14px 3px;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:1px;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(255,210,140,.18), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.035) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg,#b72a1b,#8f1d12 70%,#7a170e);
+  box-shadow:
+    inset 0 0 0 1.5px var(--gilt),
+    inset 0 0 0 4px rgba(0,0,0,.14),
+    inset 0 0 0 5px rgba(232,194,113,.5),
+    0 8px 18px rgba(0,0,0,.35);
+}
+.cd-panel li{
+  font-family:var(--font-serif);font-weight:800;line-height:1.05;text-align:center;
+  font-size:clamp(13px,1.05vw,17px);color:var(--gilt-bright);
+  text-shadow:0 1px 0 rgba(0,0,0,.5), 0 0 10px rgba(247,221,151,.25);
+}
+
+/* ---------- Bảng gia huấn giấy dó ---------- */
+.gia-huan{
+  position:relative;color:#3b2416;border-radius:5px;
+  padding:14px clamp(14px,2vw,30px) 12px;
+  background:
+    radial-gradient(circle at 15% 8%, rgba(255,255,255,.65), transparent 40%),
+    radial-gradient(circle at 90% 95%, rgba(185,138,59,.16), transparent 45%),
+    linear-gradient(180deg,#fcf6e6,#f3e5c3);
+  box-shadow:
+    inset 0 0 0 1px #c9a45a,
+    inset 0 0 0 5px #fbf3df,
+    inset 0 0 0 6px #b98a3b,
+    0 10px 24px rgba(0,0,0,.34);
+}
+
+/* Ca dao mở đầu — một dòng trên màn rộng */
+.gh-lead{text-align:center;margin:0 auto}
+.gh-kicker{
+  display:inline-flex;align-items:center;gap:10px;font-size:9.5px;font-weight:800;
+  letter-spacing:.22em;text-transform:uppercase;color:#9a6b25;
+}
+.gh-kicker::before,.gh-kicker::after{content:"";width:26px;height:1.5px;background:linear-gradient(90deg,transparent,#b98a3b)}
+.gh-kicker::after{transform:scaleX(-1)}
+.gh-lead blockquote{
+  margin:3px 0 0;font-family:var(--font-serif);font-style:italic;font-weight:600;
+  font-size:clamp(14.5px,1.15vw,17.5px);line-height:1.45;color:#7a1f14;
+}
+.gh-lead blockquote span + span::before{content:" ";}
+
+/* Đường hoa văn ngăn cách */
+.gh-divider{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px auto 10px}
+.gh-divider::before,.gh-divider::after{content:"";flex:0 1 120px;height:1px;background:linear-gradient(90deg,transparent,#b98a3b)}
+.gh-divider::after{transform:scaleX(-1)}
+.gh-divider i{width:6px;height:6px;background:#a63d2a;transform:rotate(45deg);box-shadow:0 0 0 2px #fbf3df,0 0 0 3px #b98a3b}
+
+/* Hai cột: lời dạy | cội nguồn */
+.gh-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(14px,2vw,30px)}
+.gh-block{min-width:0}
+.gh-block + .gh-block{border-left:1px dashed rgba(185,138,59,.55);padding-left:clamp(14px,2vw,30px)}
+.gh-title{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-family:var(--font-serif);font-size:clamp(14.5px,1.1vw,16.5px);color:#6b1a10}
+/* Ấn triện chữ Hán nhỏ trước tiêu đề */
+.gh-seal{
+  flex:0 0 auto;width:22px;height:22px;display:grid;place-items:center;border-radius:4px;
+  font-family:"Noto Serif TC","Microsoft JhengHei","PMingLiU",serif;font-size:12px;font-weight:700;
+  color:var(--gilt-bright);background:linear-gradient(180deg,#b72a1b,#8f1d12);
+  box-shadow:inset 0 0 0 1px var(--gilt),0 2px 5px rgba(122,23,14,.3);
+}
+.gh-proverb{
+  margin:0 0 8px;padding:4px 10px;border-radius:6px;text-align:center;
+  font-family:var(--font-serif);font-style:italic;font-weight:600;font-size:13.5px;line-height:1.5;
+  color:#7a1f14;background:rgba(185,138,59,.10);border:1px solid rgba(185,138,59,.35);
+}
+.gh-proverb span + span::before{content:" ";}
+
+.teaching{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.teaching li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:12.5px;line-height:1.5;color:#5a4330}
+.teaching b{color:#3b2416}
+.gh-num{
+  width:20px;height:20px;margin-top:1px;border-radius:50%;display:grid;place-items:center;
+  font-family:"Noto Serif TC","Microsoft JhengHei","PMingLiU",serif;font-size:10.5px;font-weight:700;
+  color:#8f1d12;border:1px solid #b98a3b;background:#fff8e6;
+}
+
+/* Các mốc địa phận — xếp ngang thành một trục thời gian */
+.place-steps{
+  list-style:none;position:relative;margin:2px 0 0;padding:16px 0 0;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+}
+.place-steps::before{content:"";position:absolute;left:5px;right:12%;top:5px;height:2px;background:linear-gradient(90deg,#b98a3b,rgba(185,138,59,.3))}
+.place-steps li{position:relative;min-width:0}
+.place-steps li::before{
+  content:"";position:absolute;left:0;top:-16px;width:12px;height:12px;border-radius:50%;
+  background:#fcf6e6;border:2.5px solid #b98a3b;box-sizing:border-box;
+}
+.place-steps li:last-child::before{border-color:#a63d2a;background:#a63d2a;box-shadow:0 0 0 3px rgba(166,61,42,.18)}
+.place-steps span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#9a6b25;line-height:1.35;margin-bottom:1px}
+.place-steps b{display:block;font-size:13px;line-height:1.35;color:#3b2416}
+.place-close{
+  margin:9px 0 0;font-family:var(--font-serif);font-style:italic;font-weight:600;
+  font-size:12.5px;line-height:1.5;color:#6b1a10;
+}
+
+.h-note{margin:9px 0 0;font-size:10.5px;font-weight:600;line-height:1.5;color:#8a7356;text-align:center}
+
+/* Con dấu đỏ góc bảng */
+.gh-stamp{
+  position:absolute;right:12px;bottom:10px;
+  width:40px;height:40px;display:grid;place-items:center;text-align:center;
+  border:2px solid #b3271a;border-radius:6px;transform:rotate(-8deg);
+  font-family:var(--font-serif);font-weight:800;font-size:8px;line-height:1.15;letter-spacing:.06em;
+  color:#b3271a;opacity:.7;box-shadow:inset 0 0 0 2px #fcf6e6,inset 0 0 0 3px #b3271a;
+  pointer-events:none;
+}
+
+/* ---------- Màn vừa: bảng gia huấn một cột ---------- */
+@media (max-width:1080px){
+  .gh-grid{grid-template-columns:minmax(0,1fr)}
+  .gh-block + .gh-block{border-left:0;padding-left:0;border-top:1px dashed rgba(185,138,59,.55);padding-top:10px}
+}
+
+/* ---------- Điện thoại: câu đối chuyển thành băng ngang trên / dưới ---------- */
+@media (max-width:760px){
+  .heritage{margin-top:12px}
+  .altar{border-radius:16px;padding:12px 8px 14px}
+  .altar-corner{width:18px;height:18px;opacity:.55}
+  .altar-corner.tl,.altar-corner.tr{top:8px}
+  .altar-corner.bl,.altar-corner.br{bottom:8px}
+  .altar-corner.tl,.altar-corner.bl{left:8px}
+  .altar-corner.tr,.altar-corner.br{right:8px}
+  .altar-corner::after{display:none}
+
+  .hoanh-phi{padding:6px 36px 7px;margin-bottom:10px}
+  .hoanh-phi::before,.hoanh-phi::after{width:14px;height:14px;margin-top:-7px}
+  .hoanh-phi::before{left:10px}
+  .hoanh-phi::after{right:10px}
+  .hoanh-phi h2{font-size:clamp(15px,4.4vw,18px);letter-spacing:.02em}
+
+  .altar-body{grid-template-columns:minmax(0,1fr);grid-template-areas:"tren" "center" "duoi";gap:10px}
+  .cau-doi{padding:0 8px;flex-direction:row}
+  .cau-doi::before,.cau-doi::after{left:auto;right:auto;top:-4px;bottom:-4px;width:9px;height:auto;
+    background:linear-gradient(90deg,#8a5a2b,#4a2a12 60%,#2e1a0b)}
+  .cau-doi::before{left:0}
+  .cau-doi::after{right:0}
+  .cd-panel{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:1px 5px;padding:7px 12px}
+  .cd-panel li{font-size:clamp(14px,4vw,16px)}
+
+  .gia-huan{padding:12px 12px 14px}
+  .gh-lead blockquote span{display:block}
+  .gh-lead blockquote span + span::before{content:none}
+  .place-steps{grid-template-columns:minmax(0,1fr);padding:0 0 0 20px;gap:8px}
+  .place-steps::before{left:5px;right:auto;top:6px;bottom:6px;width:2px;height:auto;background:linear-gradient(180deg,#b98a3b,rgba(185,138,59,.3))}
+  .place-steps li::before{left:-20px;top:2px}
+  .gh-stamp{position:static;margin:10px auto 0;transform:rotate(-6deg)}
+}

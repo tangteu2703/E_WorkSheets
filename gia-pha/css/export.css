@@ -1,0 +1,61 @@
+/* =========================================================
+   export.css — Hộp xuất cây gia phả để in A3 / A2
+   ========================================================= */
+
+/* ---------- Xuất để in A3 / A2 ---------- */
+.tool-btn.export-btn{background:var(--son);border-color:var(--son);color:#fff}
+.tool-btn.export-btn:hover{background:var(--deep);border-color:var(--deep)}
+.export-box{
+  background:var(--paper);color:var(--ink);width:min(1040px,100%);max-height:94vh;overflow:auto;
+  border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative;padding:24px 24px 22px;
+}
+.export-box h2{font-family:"Playfair Display",serif;font-size:26px;margin:0 44px 6px 0}
+.export-box .export-lead{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6;max-width:680px}
+.export-main{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(310px,1fr);gap:20px;align-items:start;margin-top:16px}
+.export-preview-wrap{margin:0;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:12px}
+#exportPreview{display:block;margin:0 auto;max-width:100%;background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px rgba(19,50,44,.14)}
+.export-preview-note{text-align:center;color:var(--muted);font-size:11.5px;font-weight:600;margin:9px 0 0}
+.export-grid{display:grid;grid-template-columns:1fr;gap:13px}
+.exp-group.wide{grid-column:1 / -1}
+.exp-group > span{display:block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.seg{display:flex;gap:7px;flex-wrap:wrap}
+.seg button{
+  flex:1 1 auto;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:12px;padding:9px 13px;font-size:13.5px;font-weight:800;cursor:pointer;
+  min-height:44px;text-align:center;line-height:1.3;
+}
+.seg button small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
+.seg button:hover{border-color:var(--gold)}
+.seg button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#f2ead8}
+.seg button[aria-pressed="true"] small{color:#c9d4cc}
+.export-info{
+  margin:16px 0 0;background:var(--chip);border:1px solid var(--line);border-radius:12px;
+  padding:11px 14px;font-size:13px;font-weight:700;line-height:1.6;
+}
+.export-info span{color:var(--muted);font-weight:600}
+.export-status{margin:10px 0 0;font-size:13px;font-weight:700;line-height:1.6;display:none}
+.export-status.show{display:block}
+.export-status.ok{color:#1f6f5b}
+.export-status.err{color:var(--son)}
+.export-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.export-actions .tool-btn{min-height:40px;padding:8px 16px;font-size:13.5px}
+.export-actions .tool-btn[disabled]{opacity:.55;cursor:wait}
+
+@media (max-width:820px){
+  .export-main{grid-template-columns:1fr}
+}
+
+@media (max-width:640px){
+  .export-box{padding:17px 13px 16px;max-height:calc(100dvh - 16px);border-radius:17px}
+  .export-box h2{font-size:21px}
+  .export-box .export-lead{font-size:12.5px}
+  .export-main{grid-template-columns:minmax(0,1fr);gap:13px;margin-top:12px}
+  .export-preview-wrap{padding:8px}
+  .export-grid{gap:11px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .exp-group.wide .seg{grid-template-columns:1fr}
+  .seg button{min-width:0;min-height:42px;font-size:13px;padding:7px 8px}
+  .export-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .export-actions .tool-btn{justify-content:center;min-height:40px;font-size:13px;padding:7px 8px}
+}
+

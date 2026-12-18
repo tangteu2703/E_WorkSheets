@@ -1,0 +1,108 @@
+/* =========================================================
+   gio.css — Tab "Ngày giỗ (âm lịch)"
+   ========================================================= */
+#gioView{max-width:1100px;margin:0 auto}
+.gio-top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.gio-intro{color:var(--muted);font-size:13px;line-height:1.65;margin:0;max-width:640px}
+.gio-today{
+  margin:0;font-size:12.5px;color:var(--muted);background:var(--chip);border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px;
+}
+.gio-today b{color:var(--ink)}
+.gio-empty{border:1px dashed var(--line);border-radius:16px;padding:30px 20px;text-align:center;color:var(--muted);background:var(--surface)}
+
+/* ---------- Hàng đầu: ngày giỗ sắp tới ---------- */
+.gio-hero{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;
+  padding:22px 24px;border-radius:20px;color:#f2ead8;position:relative;overflow:hidden;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(232,194,113,.22), transparent 45%),
+    radial-gradient(circle at 0% 120%, rgba(166,61,42,.45), transparent 50%),
+    linear-gradient(135deg,var(--lacquer-deep),var(--lacquer-dark));
+  box-shadow:inset 0 0 0 1px rgba(232,194,113,.4), 0 14px 34px rgba(42,12,8,.25);
+}
+.gio-count{
+  width:128px;height:128px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 35%, rgba(247,221,151,.18), rgba(0,0,0,.15));
+  border:2px solid var(--gilt);box-shadow:0 0 0 6px rgba(232,194,113,.12);text-align:center;
+}
+.gio-count b{font-family:var(--font-serif);font-size:50px;line-height:1;color:var(--gilt-bright)}
+.gio-count b.word{font-size:24px;line-height:1.1;padding:0 8px}
+.gio-count span{font-size:12px;font-weight:700;color:#e9d9b8;margin-top:4px}
+.gio-hero.soon .gio-count{animation:gio-glow 2.4s ease-in-out infinite}
+@keyframes gio-glow{50%{box-shadow:0 0 0 10px rgba(232,194,113,.2)}}
+
+.gio-kicker{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gilt)}
+.gio-hero h3{font-family:var(--font-serif);font-size:clamp(24px,2.4vw,32px);line-height:1.15;margin:4px 0 6px;color:#fff}
+.gio-lunar{margin:0;font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--gilt-bright)}
+.gio-lunar small{font-family:var(--font-sans);font-size:12.5px;font-weight:600;color:#e9d9b8;margin-left:4px}
+.gio-solar{margin:4px 0 0;font-size:13.5px;color:#e9d9b8}
+.gio-solar b{color:#fff}
+.gio-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.gio-tags span{
+  font-size:11.5px;font-weight:700;color:#f2ead8;background:rgba(255,255,255,.08);
+  border:1px solid rgba(232,194,113,.35);border-radius:999px;padding:3px 10px;
+}
+.gio-note{margin:10px 0 0;font-size:12.5px;color:#e9d9b8;font-style:italic}
+.gio-hero-person{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:150px}
+.gio-hero-person .photo{width:104px;height:104px;margin:0 0 8px;border:3px solid var(--gilt);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.gio-hero-person small{font-size:11.5px;color:#e9d9b8;font-weight:600;line-height:1.45}
+
+/* ---------- Danh sách ngày giỗ ---------- */
+.gio-list-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:24px 0 10px}
+.gio-list-head h3{font-family:var(--font-serif);font-size:21px;margin:0}
+.gio-list-head span{font-size:12.5px;font-weight:600;color:var(--muted)}
+.gio-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.gio-item{
+  display:grid;grid-template-columns:86px 60px minmax(0,1fr) auto;gap:16px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px 12px 12px;
+}
+.gio-item:hover{border-color:var(--gold)}
+.gio-item.next{border-color:color-mix(in srgb, var(--son) 45%, var(--line));box-shadow:0 0 0 3px color-mix(in srgb, var(--son) 10%, transparent)}
+.gio-date{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:var(--paper-old);color:var(--lacquer);border-radius:12px;padding:8px 4px;
+  border:1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.gio-date b{font-family:var(--font-serif);font-size:30px;line-height:1}
+.gio-date span{font-size:11.5px;font-weight:800;margin-top:3px;line-height:1.2}
+.gio-date small{font-size:10px;font-weight:600;color:#8a6a4a;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.gio-item > .photo{width:60px;height:60px;margin:0}
+.gio-info{min-width:0}
+.gio-info h4{margin:0;font-size:16px;line-height:1.3}
+.gio-who{margin:1px 0 7px;font-size:12px;color:var(--muted);font-weight:600}
+.gio-facts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px 16px}
+.gio-facts li{font-size:12.5px;line-height:1.45}
+.gio-facts span{color:var(--muted);font-weight:600;margin-right:5px}
+.gio-facts b{font-weight:700}
+.gio-when{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.gio-pill{
+  font-size:13px;font-weight:800;border-radius:999px;padding:4px 12px;white-space:nowrap;
+  background:var(--chip);border:1px solid var(--line);color:var(--ink);
+}
+.gio-pill.soon{background:var(--son);border-color:var(--son);color:#fff}
+.gio-when-date{font-size:12.5px;font-weight:700;white-space:nowrap}
+.gio-when-kind{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
+
+@media (max-width:760px){
+  .gio-hero{grid-template-columns:auto minmax(0,1fr);gap:16px}
+  .gio-hero-person{display:none}
+  .gio-item{grid-template-columns:72px minmax(0,1fr) auto;grid-template-areas:"date info when";gap:12px}
+  .gio-item > .photo{display:none}
+  .gio-date{grid-area:date}
+  .gio-info{grid-area:info}
+  .gio-when{grid-area:when}
+}
+@media (max-width:640px){
+  .gio-intro{font-size:12.5px}
+  .gio-today{border-radius:12px}
+  .gio-hero{grid-template-columns:1fr;justify-items:center;text-align:center;padding:18px 14px}
+  .gio-count{width:108px;height:108px}
+  .gio-count b{font-size:42px}
+  .gio-tags{justify-content:center}
+  .gio-item{grid-template-columns:64px minmax(0,1fr);grid-template-areas:"date info" "date when";padding:10px 12px 10px 10px;gap:6px 12px;align-items:start}
+  .gio-date b{font-size:26px}
+  .gio-when{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 8px;text-align:left}
+  .gio-facts{flex-direction:column;gap:2px}
+}
+@media (prefers-reduced-motion: reduce){ .gio-hero.soon .gio-count{animation:none} }

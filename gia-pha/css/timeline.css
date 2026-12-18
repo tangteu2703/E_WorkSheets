@@ -1,0 +1,100 @@
+/* =========================================================
+   timeline.css — Hình ảnh cả dòng họ theo dòng thời gian
+   ========================================================= */
+
+/* ---------- Hình ảnh cả gia phả theo dòng thời gian ---------- */
+/* Màn rộng: cả tab dòng thời gian căn giữa, không dàn trải quá rộng khó đọc */
+#timelineView{max-width:1320px;margin:0 auto}
+.tl-intro{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 12px;max-width:780px}
+.tl-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.tl-field{display:grid;gap:4px}
+.tl-field label{font-size:11.5px;font-weight:800;color:var(--muted)}
+.tl-field select{
+  border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;
+  padding:6px 10px;font-size:13px;font-weight:700;min-height:36px;max-width:100%;
+}
+.tl-count{margin-left:auto;color:var(--muted);font-size:12.5px;font-weight:700;padding-bottom:9px}
+.timeline{position:relative;margin-top:20px}
+.timeline::before{
+  content:"";position:absolute;left:104px;top:6px;bottom:6px;width:2px;
+  background:linear-gradient(180deg,var(--gold),var(--line) 18%,var(--line));
+}
+.tl-decade{
+  position:relative;margin:26px 0 14px;padding-left:132px;
+  font-family:"Playfair Display",serif;font-size:21px;line-height:1.2;
+}
+.tl-decade:first-child{margin-top:2px}
+.tl-decade span{font-family:"Be Vietnam Pro",sans-serif;font-size:12px;font-weight:700;color:var(--muted);margin-left:8px}
+.tl-item{position:relative;display:grid;grid-template-columns:84px minmax(0,1fr);gap:48px;margin:0 0 14px}
+.tl-year{font-family:"Playfair Display",serif;font-size:23px;font-weight:800;text-align:right;padding-top:14px;color:var(--deep)}
+@media (prefers-color-scheme: dark){ .tl-year{color:var(--gold)} }
+.tl-dot{
+  position:absolute;left:104px;top:22px;width:13px;height:13px;border-radius:50%;
+  background:var(--son);border:3px solid var(--paper);transform:translateX(-50%);z-index:1;
+  box-shadow:0 0 0 1.5px var(--gold);
+}
+.tl-card{
+  display:grid;grid-template-columns:clamp(260px,30%,380px) minmax(0,1fr);background:var(--surface);
+  border:1px solid var(--line);border-radius:16px;overflow:hidden;
+}
+.tl-card:hover{border-color:var(--gold)}
+.tl-photo{position:relative;border:0;padding:0;background:none;cursor:pointer;display:block;text-align:left;min-width:0}
+.tl-photo .photo-scene{height:100%;min-height:100%}
+.sample-badge{
+  position:absolute;left:10px;top:10px;z-index:2;background:rgba(13,39,34,.88);color:#f2ead8;
+  border:1px solid rgba(242,234,216,.4);border-radius:999px;padding:3px 9px;
+  font-size:10.5px;font-weight:800;letter-spacing:.02em;
+}
+.era-old{display:block;height:100%;filter:grayscale(1) contrast(1.06)}
+.era-mid{display:block;height:100%;filter:sepia(.42) saturate(.78) contrast(1.02)}
+.era-new{display:block;height:100%}
+.tl-body{padding:16px 18px 15px;min-width:0}
+.tl-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tl-tag{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--chip);
+  border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:var(--muted);
+}
+.tl-tag i{width:8px;height:8px;border-radius:50%;background:var(--chi,var(--deep));display:block}
+.tl-body h3{font-size:17px;line-height:1.35;margin:0 0 6px}
+.tl-body p{color:var(--muted);font-size:13.5px;line-height:1.68;margin:0;max-width:680px}
+.tl-people{font-size:12px;font-weight:700;line-height:1.6;margin-top:10px}
+.tl-people span{color:var(--muted);font-weight:600}
+.tl-open{
+  margin-top:11px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;min-height:32px;
+}
+.tl-open:hover{border-color:var(--gold)}
+.tl-empty{
+  border:1px dashed var(--line);border-radius:16px;padding:30px 20px;text-align:center;
+  color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:20px;background:var(--surface);
+}
+.lightbox .tl-photo{cursor:default;width:100%}
+.photo-cap .lightbox-meta{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.photo-cap .tl-tag{display:inline-flex;margin-top:0}
+
+@media (max-width:860px){
+  .tl-card{grid-template-columns:228px minmax(0,1fr)}
+}
+
+@media (max-width:640px){
+  /* Tab timeline: 2 ô lọc hàng trên, ô thứ ba + Xoá lọc hàng dưới */
+  .tl-intro{font-size:12.5px;line-height:1.6;margin-bottom:10px}
+  .tl-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px 8px;align-items:end}
+  .tl-field{min-width:0}
+  .tl-field label{font-size:11px}
+  .tl-field select{width:100%;min-height:37px;font-size:12.5px;padding:5px 7px}
+  .tl-tools .tool-btn{width:100%;height:37px;min-height:37px;justify-content:center;font-size:12.5px;padding:0 6px}
+  .tl-count{grid-column:1 / -1;margin:0;padding:0;font-size:12px}
+  .timeline{margin-top:16px}
+  .timeline::before{left:9px}
+  .tl-decade{padding-left:27px;font-size:18px;margin:20px 0 10px}
+  .tl-decade span{display:block;margin:2px 0 0}
+  .tl-item{grid-template-columns:minmax(0,1fr);gap:5px;padding-left:27px;margin-bottom:12px}
+  .tl-year{text-align:left;padding-top:0;font-size:20px}
+  .tl-dot{left:9px;top:8px}
+  .tl-card{grid-template-columns:minmax(0,1fr)}
+  .tl-body{padding:13px 14px 14px}
+  .tl-body h3{font-size:15.5px}
+  .tl-body p{font-size:13px}
+}
+

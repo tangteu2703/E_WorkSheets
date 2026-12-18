@@ -1,0 +1,78 @@
+/* =========================================================
+   detail.css — Panel tiểu sử + album ảnh gia đình của một người
+   ========================================================= */
+
+/* ---------- Tab tiểu sử / hình ảnh gia đình ở dưới cây ---------- */
+.detail{margin-top:20px;border-radius:var(--radius-lg);overflow:hidden;scroll-margin-top:calc(var(--nav-h) + 14px)}
+.detail[hidden]{display:none}
+.detail-head{padding:22px 24px 16px;position:relative}
+.detail-head.male{background:linear-gradient(135deg,var(--male-bg),var(--paper) 72%)}
+.detail-head.female{background:linear-gradient(135deg,var(--female-bg),var(--paper) 72%)}
+.detail-head.deceased{background:linear-gradient(135deg,var(--dead-bg),var(--paper) 72%)}
+
+.detail-person{display:flex;gap:17px;align-items:center;padding-right:46px}
+.detail-person .photo{width:86px;height:86px;margin:0;flex:0 0 86px}
+.detail-person h2{font-family:"Playfair Display",serif;font-size:29px;line-height:1.12;margin:6px 0 5px}
+.detail-person p{margin:0;color:var(--muted);font-size:13.5px;font-weight:600}
+.detail-tabs{display:flex;gap:4px;padding:0 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dtab{
+  border:0;background:none;color:var(--muted);font-size:14.5px;font-weight:800;cursor:pointer;
+  padding:10px 13px;min-height:40px;position:relative;display:inline-flex;gap:8px;align-items:center;
+}
+.dtab .count{background:var(--chip);border:1px solid var(--line);border-radius:999px;font-size:11px;padding:1px 8px;color:var(--muted)}
+.dtab[aria-selected="true"]{color:var(--ink)}
+.dtab[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px;background:var(--son)}
+.detail-body{padding:22px 24px 26px}
+.bio-text{font-size:15px;line-height:1.8;max-width:840px;margin:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:18px}
+/* Màn rộng: tiểu sử bên trái, ô thông tin nhanh bên phải */
+.bio-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 32px}
+@media (min-width:1180px){
+  .bio-layout{grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);align-items:start}
+  .bio-side .facts{margin-top:0;grid-template-columns:1fr 1fr}
+}
+.fact{border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:12px 13px}
+.fact span{display:block;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+.fact b{font-size:14px;line-height:1.45}
+.rel{margin-top:18px}
+.rel h3{font-size:12.5px;margin:0 0 8px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.rel-list{display:flex;gap:7px;flex-wrap:wrap}
+.rel-btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:800;cursor:pointer;min-height:32px}
+.rel-btn.male{border-color:var(--male)} .rel-btn.female{border-color:var(--female)}
+.detail-note{margin:20px 0 0;background:var(--chip);border:1px solid var(--line);border-radius:13px;padding:13px 14px;color:var(--muted);font-size:13px;line-height:1.65;max-width:840px}
+.photos-intro{color:var(--muted);font-size:13.5px;line-height:1.65;margin:0 0 16px;max-width:760px}
+.photos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.photo-tile{
+  border:1px solid var(--line);background:var(--surface);border-radius:16px;overflow:hidden;
+  padding:0;cursor:pointer;text-align:left;color:var(--ink);display:block;width:100%;
+}
+.photo-tile:hover{border-color:var(--gold);box-shadow:0 12px 26px rgba(19,50,44,.13)}
+.photo-scene{position:relative;aspect-ratio:4/3;overflow:hidden;display:block}
+.photo-scene > svg{position:absolute;inset:0;width:100%;height:100%}
+.photo-people{
+  position:absolute;left:8px;right:8px;bottom:13px;display:flex;flex-wrap:wrap;
+  justify-content:center;align-items:flex-end;
+}
+.photo-people .photo{margin:2px -4px 0;flex:0 0 auto;border-width:3px}
+.photo-cap{display:block;padding:12px 14px 13px}
+.photo-cap b{font-size:14px;display:block}
+.photo-cap span{font-size:12px;color:var(--muted);line-height:1.5;display:block;margin-top:3px}
+
+@media (max-width:640px){
+  /* Panel chi tiết: hai tab chia đều, nút đóng luôn thấy rõ */
+  .detail{margin-top:12px;border-radius:18px}
+  .detail-head{padding:16px 14px 12px}
+  .close{width:36px;height:36px;right:10px;top:10px;z-index:6}
+  .detail-person{gap:12px;padding-right:38px}
+  .detail-person .photo{width:64px;height:64px;flex-basis:64px}
+  .detail-person h2{font-size:21px}
+  .detail-person p{font-size:12.5px;line-height:1.55}
+  .detail-tabs{display:grid;grid-template-columns:1fr 1fr;padding:0 6px;gap:2px}
+  .dtab{justify-content:center;font-size:13px;padding:8px 4px;min-height:39px;gap:5px;min-width:0}
+  .detail-body{padding:16px 14px 19px}
+  .bio-text{font-size:14px;line-height:1.72}
+  .facts{grid-template-columns:1fr 1fr;gap:8px}
+  .fact{padding:10px 11px;min-width:0}
+  .photos-grid{grid-template-columns:1fr;gap:11px}
+}
+

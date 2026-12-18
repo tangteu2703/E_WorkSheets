@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Gia phả đại gia đình</title>
+
+    <!-- Phông chữ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet" />
+
+    <!-- Giao diện: chung → header → từng phần → gia huấn → xuất in -->
+    <link rel="stylesheet" href="gia-pha/css/base.css" />
+    <link rel="stylesheet" href="gia-pha/css/header.css" />
+    <link rel="stylesheet" href="gia-pha/css/tree.css" />
+    <link rel="stylesheet" href="gia-pha/css/timeline.css" />
+    <link rel="stylesheet" href="gia-pha/css/gio.css" />
+    <link rel="stylesheet" href="gia-pha/css/detail.css" />
+    <link rel="stylesheet" href="gia-pha/css/heritage.css" />
+    <link rel="stylesheet" href="gia-pha/css/export.css" />
+    <link rel="stylesheet" href="gia-pha/css/kinship.css" />
+    <link rel="stylesheet" href="gia-pha/css/admin.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <!-- =================== HEADER kiểu trang cá nhân =================== -->
+      <header class="profile">
+        <div class="cover" id="cover">
+          <div class="cover-img" role="img" aria-label="Ảnh bìa: ảnh đại gia đình"></div>
+          <svg class="cover-deco" viewBox="0 0 300 220" fill="none" stroke="#c39a4a" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+            <path d="M150 220 C150 160 148 130 140 95 M140 95 C110 80 82 62 58 28 M140 95 C142 65 138 42 124 12 M143 110 C178 92 205 70 228 30 M146 135 C190 128 228 112 268 78 M148 150 C105 145 66 128 28 94"/>
+            <circle cx="58" cy="28" r="7" fill="#c39a4a"/><circle cx="124" cy="12" r="7" fill="#c39a4a"/>
+            <circle cx="228" cy="30" r="7" fill="#c39a4a"/><circle cx="268" cy="78" r="7" fill="#c39a4a"/><circle cx="28" cy="94" r="7" fill="#c39a4a"/>
+          </svg>
+          <div class="cover-hint">
+            <b>Ảnh đại gia đình</b>
+            <span>Đặt ảnh vào <code>gia-pha/img/cover.jpg</code>, hoặc quản trị viên bấm “Đổi ảnh bìa”.</span>
+          </div>
+          <label class="cover-btn admin-only" title="Đổi ảnh bìa">
+            <input type="file" id="coverInput" accept="image/*" data-admin-upload="cover" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <span>Đổi ảnh bìa</span>
+          </label>
+        </div>
+
+        <div class="profile-bar">
+          <div class="profile-avatar" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="55" stroke="#e8c271" stroke-width="1.5" stroke-dasharray="2 4" opacity=".7"/>
+              <path d="M60 98 C60 80 59 70 56 58 M56 58 C46 52 37 44 30 32 M56 58 C57 46 55 36 50 26 M57 64 C69 57 79 48 87 34 M59 74 C74 71 86 64 94 52 M60 80 C46 78 34 72 25 60" stroke="#e8c271" stroke-width="3.2" stroke-linecap="round"/>
+              <g fill="#f3d27a"><circle cx="30" cy="32" r="5"/><circle cx="50" cy="26" r="5"/><circle cx="87" cy="34" r="5"/><circle cx="94" cy="52" r="5"/><circle cx="25" cy="60" r="5"/></g>
+              <path d="M38 99 H82" stroke="#e8c271" stroke-width="3" stroke-linecap="round"/>
+              <path d="M60 98 C54 102 48 104 42 104 M60 98 C66 102 72 104 78 104" stroke="#e8c271" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+            </svg>
+          </div>
+
+          <div class="profile-info">
+            <h1>Gia phả đại gia đình</h1>
+            <p class="profile-sub">Con cháu <b>Cụ ông A · Cụ bà B</b></p>
+            <div class="profile-meta">
+              <div class="facepile" id="facepile"></div>
+              <div class="stats" id="stats"></div>
+            </div>
+          </div>
+
+          <div class="profile-actions">
+            <button type="button" class="btn btn-primary" data-action="export">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
+              In gia phả
+            </button>
+            <button type="button" class="btn btn-ghost" data-action="kinship">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M7 10v3a4 4 0 0 0 4 4h3"/><path d="m12 14 2 3-2 3"/></svg>
+              Tra cứu vai vế
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="gpStatus" class="gp-status" role="status" hidden></div>
+
+      <!-- Thanh tab dính trên cùng khi cuộn -->
+      <nav class="profile-nav" aria-label="Điều hướng gia phả">
+        <div class="main-tabs" role="tablist" aria-label="Chọn cách xem gia phả">
+          <button type="button" class="main-tab" id="tabTree" role="tab" aria-selected="true" aria-controls="treeView">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="5" rx="1.2"/><rect x="2.5" y="16.5" width="6" height="5" rx="1.2"/><rect x="15.5" y="16.5" width="6" height="5" rx="1.2"/><path d="M12 7.5v4.5M5.5 16.5V12h13v4.5"/></svg>
+            Cây gia phả
+          </button>
+          <button type="button" class="main-tab" id="tabTimeline" role="tab" aria-selected="false" aria-controls="timelineView">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+            <span class="lbl-long">Dòng thời gian</span><span class="lbl-short">Ảnh</span>
+            <span class="count" id="timelineCount"></span>
+          </button>
+          <button type="button" class="main-tab" id="tabGio" role="tab" aria-selected="false" aria-controls="gioView">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-1.6 2-2.4 3.4-2.4 4.6A2.4 2.4 0 0 0 12 10a2.4 2.4 0 0 0 2.4-2.4C14.4 6.4 13.6 5 12 3z"/><path d="M9.5 10h5v10h-5z"/><path d="M6 21h12"/></svg>
+            <span class="lbl-long">Ngày giỗ (âm lịch)</span><span class="lbl-short">Ngày giỗ</span>
+            <span class="count" id="gioCount"></span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- =================== CÂY GIA PHẢ + DÒNG THỜI GIAN =================== -->
+      <section class="panel overview" id="mainView" aria-label="Cây gia phả và hình ảnh dòng họ">
+        <div id="treeView" role="tabpanel" aria-labelledby="tabTree">
+          <div class="tree-tools">
+            <div class="search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+              <input id="searchInput" type="search" placeholder="Tìm họ tên…" autocomplete="off" aria-label="Tìm thành viên" />
+              <div class="results" id="results"></div>
+            </div>
+            <button type="button" class="tool-btn secondary" id="showAllBtn">Show all</button>
+            <button type="button" class="tool-btn" id="collapseBtn">Thu tất cả</button>
+            <div class="tree-filter" id="treeFilterBox">
+              <button type="button" class="tf-btn" id="treeFilterBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Lọc thành viên trên cây">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
+                <span class="tf-label" id="treeFilterLabel">Tất cả thành viên</span>
+                <span class="tree-filter-count" id="treeFilterCount" aria-live="polite"></span>
+                <svg class="tf-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="tf-menu" id="treeFilterMenu" role="listbox" aria-label="Chọn bộ lọc" hidden></div>
+            </div>
+            <div class="zoom" aria-label="Phóng to, thu nhỏ cây">
+              <button type="button" id="zoomOut" aria-label="Thu nhỏ cây">−</button>
+              <span id="zoomLabel">100%</span>
+              <button type="button" id="zoomIn" aria-label="Phóng to cây">+</button>
+            </div>
+            <button type="button" class="tool-btn" id="fitBtn">Vừa khung</button>
+            <button type="button" class="tool-btn fs-btn" id="fullscreenBtn" aria-pressed="false" aria-label="Xem cây toàn màn hình" title="Toàn màn hình — trình chiếu cây">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
+              <span class="fs-label">Toàn màn hình</span>
+            </button>
+            <button type="button" class="tool-btn fs-exit-btn" id="exitFullscreenBtn" aria-label="Thu gọn, thoát toàn màn hình" title="Thu gọn (Esc)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg>
+              <span class="fs-label">Thu gọn</span>
+            </button>
+          </div>
+
+          <div class="tree-viewport" id="treeViewport">
+            <div class="tree-canvas" id="treeCanvas"></div>
+          </div>
+        </div>
+
+        <div id="timelineView" role="tabpanel" aria-labelledby="tabTimeline" hidden>
+          <p class="tl-intro">Những mốc đáng nhớ của cả dòng họ xếp từ xưa tới nay. Bấm vào ảnh để xem lớn và lật qua các ảnh của mốc; bấm tên một người để mở hồ sơ của họ trên cây. Mốc chưa có ảnh thật sẽ hiện khung minh họa.</p>
+          <div class="tl-tools">
+            <button type="button" class="tool-btn primary admin-only" data-admin="add-event"><span class="plus">+</span> Thêm mốc</button>
+            <div class="tl-field">
+              <label for="tlDecade">Thập kỷ</label>
+              <select id="tlDecade"></select>
+            </div>
+            <div class="tl-field">
+              <label for="tlBranch">Chi</label>
+              <select id="tlBranch"></select>
+            </div>
+            <div class="tl-field">
+              <label for="tlType">Loại sự kiện</label>
+              <select id="tlType"></select>
+            </div>
+            <button type="button" class="tool-btn" id="tlReset">Xoá lọc</button>
+            <span class="tl-count" id="tlResultCount" aria-live="polite"></span>
+          </div>
+          <div id="timelineList"></div>
+        </div>
+
+        <div id="gioView" role="tabpanel" aria-labelledby="tabGio" hidden>
+          <div class="gio-top">
+            <p class="gio-intro">Ngày giỗ tính theo <b>âm lịch</b>, tự quy ra ngày dương lịch của năm nay. Tháng thiếu không có ngày 30 thì làm giỗ ngày 29; lễ tiên thường làm trước một ngày.</p>
+            <p class="gio-today" id="gioToday"></p>
+          </div>
+          <div id="gioList"></div>
+        </div>
+      </section>
+
+      <!-- Tiểu sử + album của người đang chọn (hiện khi bấm vào thẻ người) -->
+      <section class="panel detail" id="detailPanel" hidden aria-label="Tiểu sử và hình ảnh gia đình"></section>
+
+      <!-- =================== GIA HUẤN: hoành phi + câu đối =================== -->
+      <section class="heritage" id="heritage" aria-label="Ca dao, lời dạy cha ông và cội nguồn">
+        <div class="altar">
+          <span class="altar-corner tl" aria-hidden="true"></span>
+          <span class="altar-corner tr" aria-hidden="true"></span>
+          <span class="altar-corner bl" aria-hidden="true"></span>
+          <span class="altar-corner br" aria-hidden="true"></span>
+
+          <div class="hoanh-phi">
+            <span class="hp-han" lang="zh-Hant" aria-hidden="true">飲水思源</span>
+            <h2>Uống nước nhớ nguồn</h2>
+            <span class="hp-sub">Ẩm hà tư nguyên</span>
+          </div>
+
+          <div class="altar-body">
+            <!-- Vế trên (treo bên phải) -->
+            <figure class="cau-doi cau-doi--tren" aria-label="Câu đối vế trên: Cây có gốc mới nở cành xanh lá">
+              <ol class="cd-panel" aria-hidden="true">
+                <li>Cây</li><li>có</li><li>gốc</li><li>mới</li><li>nở</li><li>cành</li><li>xanh</li><li>lá</li>
+              </ol>
+            </figure>
+
+            <!-- Bảng gia huấn ở giữa -->
+            <div class="gia-huan">
+              <div class="gh-lead">
+                <span class="gh-kicker">Ca dao · Uống nước nhớ nguồn</span>
+                <blockquote>
+                  <span>Người ta nguồn gốc từ đâu?</span>
+                  <span>Có tổ tiên trước, rồi sau có mình.</span>
+                </blockquote>
+              </div>
+
+              <div class="gh-divider" aria-hidden="true"><i></i></div>
+
+              <div class="gh-grid">
+                <article class="gh-block">
+                  <h3 class="gh-title"><span class="gh-seal" lang="zh-Hant" aria-hidden="true">訓</span>Lời dạy cha ông</h3>
+                  <p class="gh-proverb">
+                    <span>Chim có tổ, người có tông,</span>
+                    <span>Cây có cội, nước có nguồn.</span>
+                  </p>
+                  <ol class="teaching">
+                    <li><span class="gh-num" lang="zh-Hant" aria-hidden="true">一</span><div><b>Nhớ tổ tiên</b> — ngày giỗ, ngày Tết, con cháu dù ở đâu cũng hướng về nhà.</div></li>
+                    <li><span class="gh-num" lang="zh-Hant" aria-hidden="true">二</span><div><b>Anh em một nhà</b> — khác chi, khác nhà vẫn là một gốc, thương nhau mà đùm bọc.</div></li>
+                    <li><span class="gh-num" lang="zh-Hant" aria-hidden="true">三</span><div><b>Giữ nề nếp gia phong</b> — kính trên nhường dưới, để tiếng thơm của họ còn mãi với đời sau.</div></li>
+                  </ol>
+                </article>
+
+                <article class="gh-block">
+                  <h3 class="gh-title"><span class="gh-seal" lang="zh-Hant" aria-hidden="true">源</span>Cội nguồn &amp; địa phận</h3>
+                  <ol class="place-steps">
+                    <li><span>Giai đoạn 1968 – 1996</span><b>tỉnh Hải Hưng</b></li>
+                    <li><span>Sau khi tách tỉnh (01/01/1997)</span><b>xã Tân An, huyện Thanh Hà, tỉnh Hải Dương</b></li>
+                    <li><span>Sau sáp nhập (01/07/2025)</span><b>xã Hà Tây, thành phố Hải Phòng</b></li>
+                  </ol>
+                </article>
+              </div>
+              <p class="h-note">Thiết kế và phát triển bởi Đỗ Văn Tăng — Software Developer.</p>
+              <span class="gh-stamp" aria-hidden="true">GIA<br />HUẤN</span>
+            </div>
+
+            <!-- Vế dưới (treo bên trái) -->
+            <figure class="cau-doi cau-doi--duoi" aria-label="Câu đối vế dưới: Nước có nguồn mới bể rộng sông sâu">
+              <ol class="cd-panel" aria-hidden="true">
+                <li>Nước</li><li>có</li><li>nguồn</li><li>mới</li><li>bể</li><li>rộng</li><li>sông</li><li>sâu</li>
+              </ol>
+            </figure>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================== HỘP THOẠI =================== -->
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Xem ảnh gia đình">
+      <div class="lightbox" id="lightbox"></div>
+    </div>
+
+    <div class="overlay" id="kinOverlay" role="dialog" aria-modal="true" aria-label="Tra cứu vai vế">
+      <div class="kin-box">
+        <button type="button" class="close" id="closeKin" aria-label="Đóng tra cứu vai vế">×</button>
+        <h2>Tra cứu vai vế</h2>
+        <p class="kin-lead">Chọn hai người để biết người này là gì của người kia và gọi nhau thế nào.</p>
+        <div class="kin-pickers">
+          <div class="kin-field">
+            <label class="kin-field-label" for="kinAInput">Người A</label>
+            <div class="kin-combo" id="kinA">
+              <span class="kin-combo-photo photo" aria-hidden="true"></span>
+              <input id="kinAInput" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="kinAList" placeholder="Nhập tên để tìm…" autocomplete="off" spellcheck="false" />
+              <span class="kin-combo-caret" aria-hidden="true">▾</span>
+              <ul class="kin-list" id="kinAList" role="listbox" aria-label="Gợi ý người A" hidden></ul>
+            </div>
+          </div>
+          <button type="button" class="kin-swap" id="kinSwap" aria-label="Đổi chỗ hai người" title="Đổi chỗ">⇄</button>
+          <div class="kin-field">
+            <label class="kin-field-label" for="kinBInput">Người B</label>
+            <div class="kin-combo" id="kinB">
+              <span class="kin-combo-photo photo" aria-hidden="true"></span>
+              <input id="kinBInput" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="kinBList" placeholder="Nhập tên để tìm…" autocomplete="off" spellcheck="false" />
+              <span class="kin-combo-caret" aria-hidden="true">▾</span>
+              <ul class="kin-list" id="kinBList" role="listbox" aria-label="Gợi ý người B" hidden></ul>
+            </div>
+          </div>
+        </div>
+        <div id="kinResult" aria-live="polite"></div>
+        <p class="kin-note">Vai vế tính theo ngôi thứ của nhánh, không theo tuổi: con nhà anh là vai anh/chị dù ít tuổi hơn con nhà em. Bấm một người trên đường quan hệ để tra người đó với người B.</p>
+      </div>
+    </div>
+
+    <div class="overlay" id="exportOverlay" role="dialog" aria-modal="true" aria-label="Xuất cây gia phả để in">
+      <div class="export-box">
+        <button type="button" class="close" id="closeExport" aria-label="Đóng hộp xuất file">×</button>
+        <h2>Xuất cây gia phả để in</h2>
+        <p class="export-lead">File in là một khung sạch trên nền trắng: tiêu đề, cây và chú thích — không có nút bấm hay thanh công cụ. Xuất toàn bộ sẽ tự mở hết các chi, cháu và chắt trong file, cây trên màn hình vẫn giữ nguyên như anh đang xem.</p>
+
+        <div class="export-main">
+          <div class="export-preview-wrap">
+            <canvas id="exportPreview" aria-label="Xem trước khung sẽ in"></canvas>
+            <p class="export-preview-note">Xem trước đúng khung sẽ in — file tải xuống nét hơn nhiều, ở độ phân giải in 300 dpi.</p>
+          </div>
+
+          <div>
+            <div class="export-grid">
+              <div class="exp-group wide">
+                <span>Phạm vi</span>
+                <div class="seg" data-exp-group="scope">
+                  <button type="button" data-exp-value="all">Toàn bộ cây<small>Mở hết các đời, đủ các chi trong một khung</small></button>
+                  <button type="button" data-exp-value="current">Phần đang mở trên màn hình<small>Đúng các nhà anh đang mở xem</small></button>
+                </div>
+              </div>
+              <div class="exp-group">
+                <span>Định dạng</span>
+                <div class="seg" data-exp-group="format">
+                  <button type="button" data-exp-value="pdf">PDF<small>Mang ra tiệm in</small></button>
+                  <button type="button" data-exp-value="png">PNG<small>Ảnh khung độ phân giải cao</small></button>
+                </div>
+              </div>
+              <div class="exp-group">
+                <span>Khổ giấy</span>
+                <div class="seg" data-exp-group="size">
+                  <button type="button" data-exp-value="A3">A3<small>420 × 297 mm</small></button>
+                  <button type="button" data-exp-value="A2">A2<small>594 × 420 mm</small></button>
+                </div>
+              </div>
+              <div class="exp-group">
+                <span>Hướng giấy</span>
+                <div class="seg" data-exp-group="orientation">
+                  <button type="button" data-exp-value="landscape">Ngang<small>Hợp với cây nhiều chi</small></button>
+                  <button type="button" data-exp-value="portrait">Dọc<small>Cây sẽ nhỏ hơn</small></button>
+                </div>
+              </div>
+            </div>
+
+            <p class="export-info" id="exportInfo"></p>
+            <p class="export-status" id="exportStatus" aria-live="polite"></p>
+            <div class="export-actions">
+              <button type="button" class="tool-btn" id="cancelExport">Đóng</button>
+              <button type="button" class="tool-btn export-btn" id="exportGo">Tải PDF A3</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mã chạy: Supabase → cấu hình → tiện ích → dữ liệu → từng phần → quản trị → khởi động (thứ tự quan trọng) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="gia-pha/js/config.js"></script>
+    <script src="gia-pha/js/utils.js"></script>
+    <script src="gia-pha/js/sample-data.js"></script>
+    <script src="gia-pha/js/store.js"></script>
+    <script src="gia-pha/js/tree.js"></script>
+    <script src="gia-pha/js/detail.js"></script>
+    <script src="gia-pha/js/timeline.js"></script>
+    <script src="gia-pha/js/gio.js"></script>
+    <script src="gia-pha/js/search.js"></script>
+    <script src="gia-pha/js/export.js"></script>
+    <script src="gia-pha/js/kinship.js"></script>
+    <script src="gia-pha/js/admin.js"></script>
+    <script src="gia-pha/js/app.js"></script>
+  </body>
+</html>
