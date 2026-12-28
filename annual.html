@@ -15,6 +15,42 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
     <!-- Luxury Custom CSS -->
     <link rel="stylesheet" href="css/style.css" />
+    <style>
+        /* ===== Dropdown Xuất bảng công ===== */
+        #sec-annual .ann-table-card { overflow: visible !important; }
+        #sec-annual .ann-table-card .card-header { position: relative; z-index: 5; }
+        .ann-export-btn {
+            border-radius: 8px; font-weight: 600; font-size: .8rem;
+            background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, .25); transition: transform .15s, box-shadow .15s;
+        }
+        .ann-export-btn:hover, .ann-export-btn.show {
+            transform: translateY(-1px); box-shadow: 0 5px 14px rgba(37, 99, 235, .35);
+            background: linear-gradient(135deg, #0284c7, #1d4ed8);
+        }
+        .ann-export-btn:disabled { opacity: .75; transform: none; }
+        .ann-export-menu {
+            min-width: 250px; border-radius: 12px !important;
+            animation: annDropIn .16s ease-out;
+        }
+        @keyframes annDropIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+        .ann-export-menu .dropdown-header {
+            font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; padding: .3rem .6rem .45rem;
+        }
+        .ann-export-item {
+            display: flex; align-items: center; gap: .7rem; border-radius: 9px;
+            padding: .5rem .6rem; transition: background .15s;
+        }
+        .ann-export-item:hover { background: #f1f5f9; }
+        .ann-export-item .ann-export-icon {
+            width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
+        }
+        .ann-export-icon.excel { background: rgba(16, 185, 129, .14); color: #059669; }
+        .ann-export-icon.pdf { background: rgba(239, 68, 68, .13); color: #dc2626; }
+        .ann-export-item .ann-export-title { font-size: .84rem; font-weight: 600; color: #0f172a; line-height: 1.2; }
+        .ann-export-item .ann-export-desc { font-size: .72rem; color: #64748b; }
+    </style>
 </head>
 
 <body>
@@ -205,9 +241,41 @@
             <!-- Table -->
             <div class="row g-3">
                 <div class="col-12" data-aos="fade-up" data-aos-delay="100">
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-header bg-white fw-bold text-primary small py-2 px-3 px-md-4">
-                            <i class="bi bi-table me-1"></i>Chi tiết công theo năm
+                    <div class="card border-0 shadow-sm ann-table-card">
+                        <div class="card-header bg-white d-flex align-items-center justify-content-between gap-2 py-2 px-3 px-md-4">
+                            <span class="fw-bold text-primary small">
+                                <i class="bi bi-table me-1"></i>Chi tiết công theo năm
+                            </span>
+                            <!-- Nút Xuất bảng công (dropdown chọn định dạng) -->
+                            <div class="dropdown">
+                                <button id="ann-btn-export" type="button"
+                                    class="btn btn-sm btn-primary ann-export-btn dropdown-toggle d-flex align-items-center gap-1 px-3 text-nowrap"
+                                    data-bs-toggle="dropdown" aria-expanded="false" title="Xuất bảng công ra file">
+                                    <i class="bi bi-download"></i>
+                                    <span class="d-none d-sm-inline">Xuất bảng công</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2 ann-export-menu">
+                                    <li><h6 class="dropdown-header text-muted">Chọn định dạng xuất</h6></li>
+                                    <li>
+                                        <a class="dropdown-item ann-export-item" href="#" data-ann-export="excel">
+                                            <span class="ann-export-icon excel"><i class="bi bi-file-earmark-excel-fill"></i></span>
+                                            <span>
+                                                <span class="d-block ann-export-title">Excel (.xlsx)</span>
+                                                <span class="d-block ann-export-desc">Chỉnh sửa, tính toán tiếp</span>
+                                            </span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item ann-export-item" href="#" data-ann-export="pdf">
+                                            <span class="ann-export-icon pdf"><i class="bi bi-file-earmark-pdf-fill"></i></span>
+                                            <span>
+                                                <span class="d-block ann-export-title">PDF (.pdf)</span>
+                                                <span class="d-block ann-export-desc">In ấn, gửi báo cáo</span>
+                                            </span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                         <div class="table-responsive">
                             <table class="table table-sm table-bordered align-middle mb-0" style="font-size:.78rem">
@@ -270,6 +338,9 @@
         </div>
     </div>
 
+    <!-- Export Plugins -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <!-- Bootstrap -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Chart.js -->

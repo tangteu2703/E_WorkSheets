@@ -4,6 +4,7 @@
 const AnnualModule = (() => {
     let currentYear = new Date().getFullYear();
     let chart = null;
+    let lastData = { workers: [], matrix: {} }; // Dữ liệu bảng hiện tại — dùng cho xuất file
     const MONTHS = ['Th.1', 'Th.2', 'Th.3', 'Th.4', 'Th.5', 'Th.6', 'Th.7', 'Th.8', 'Th.9', 'Th.10', 'Th.11', 'Th.12'];
 
     const $ = id => document.getElementById(id);
@@ -14,11 +15,188 @@ const AnnualModule = (() => {
             currentYear = parseInt(e.target.value);
             render();
         });
+        setupExport();
         render();
+    }
+
+    /* ============================================================
+       XUẤT BẢNG CÔNG (Excel / PDF)
+       ============================================================ */
+    function setupExport() {
+        document.querySelectorAll('[data-ann-export]').forEach(item => {
+            item.addEventListener('click', e => {
+                e.preventDefault();
+                const type = item.dataset.annExport;
+                if (type === 'excel') exportExcel();
+                else if (type === 'pdf') exportPdf();
+            });
+        });
+    }
+
+    /** Chuẩn bị dữ liệu xuất: mỗi dòng 1 công nhân + dòng tổng toàn đội */
+    function buildExportRows() {
+        const { workers, matrix } = lastData;
+        const monthTotals = Array(12).fill(0);
+        let grand = 0;
+        const rows = workers.map((w, i) => {
+            const months = [];
+            let total = 0;
+            for (let m = 1; m <= 12; m++) {
+                const v = (matrix[w.id] && matrix[w.id][m]) || 0;
+                months.push(v);
+                monthTotals[m - 1] += v;
+                total += v;
+            }
+            grand += total;
+            return { stt: i + 1, id: w.id, name: w.hoTen, months, total };
+        });
+        return { rows, monthTotals, grand };
+    }
+
+    function setExportBusy(busy, label) {
+        const btn = $('ann-btn-export');
+        if (!btn) return;
+        btn.disabled = busy;
+        btn.innerHTML = busy
+            ? `<span class="spinner-border spinner-border-sm"></span><span class="d-none d-sm-inline">${label}</span>`
+            : `<i class="bi bi-download"></i><span class="d-none d-sm-inline">Xuất bảng công</span>`;
+    }
+
+    /* ---- Excel ---- */
+    function exportExcel() {
+        if (typeof XLSX === 'undefined') {
+            showToast('Thư viện Excel chưa tải xong, vui lòng thử lại!', 'error');
+            return;
+        }
+        if (!lastData.workers.length) {
+            showToast('Không có dữ liệu để xuất!', 'error');
+            return;
+        }
+
+        const { rows, monthTotals, grand } = buildExportRows();
+        const cell = v => (v > 0 ? fmt(v) : '');
+
+        const aoa = [];
+        aoa.push([`BẢNG TỔNG HỢP CÔNG NĂM ${currentYear}`]);
+        aoa.push([`Ngày xuất: ${new Date().toLocaleString('vi-VN')}`]);
+        aoa.push([]);
+        aoa.push(['STT', 'Mã NV', 'Họ và tên', ...MONTHS, 'Tổng']);
+        rows.forEach(r => {
+            aoa.push([r.stt, r.id, r.name, ...r.months.map(cell), fmt(r.total)]);
+        });
+        aoa.push(['', '', 'TỔNG TOÀN ĐỘI', ...monthTotals.map(cell), fmt(grand)]);
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = [{ wch: 5 }, { wch: 10 }, { wch: 26 }, ...MONTHS.map(() => ({ wch: 7 })), { wch: 9 }];
+        const lastCol = MONTHS.length + 3;
+        ws['!merges'] = [
+            { s: { r: 0, c: 0 }, e: { r: 0, c: lastCol } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: lastCol } },
+        ];
+        ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 3, c: 0 }, e: { r: 3 + rows.length, c: lastCol } }) };
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, `Nam ${currentYear}`);
+        XLSX.writeFile(wb, `Tong_Hop_Cong_Nam_${currentYear}.xlsx`);
+        showToast(`Đã xuất file Excel bảng công năm ${currentYear}!`, 'success');
+    }
+
+    /* ---- PDF (giữ nguyên tiếng Việt có dấu nhờ html2pdf) ---- */
+    function exportPdf() {
+        if (typeof html2pdf === 'undefined') {
+            showToast('Thư viện PDF chưa tải xong, vui lòng thử lại!', 'error');
+            return;
+        }
+        if (!lastData.workers.length) {
+            showToast('Không có dữ liệu để xuất!', 'error');
+            return;
+        }
+
+        const { rows, monthTotals, grand } = buildExportRows();
+        const CELL_COLORS = {
+            'yc-high': 'background:#d1fae5;color:#065f46;',
+            'yc-mid': 'background:#fef3c7;color:#92400e;',
+            'yc-low': 'background:#fee2e2;color:#991b1b;',
+            'yc-zero': 'color:#cbd5e1;',
+        };
+        const td = 'border:1px solid #cbd5e1;padding:5px 4px;text-align:center;';
+        const th = td + 'background:#1e3a8a;color:#fff;font-weight:700;';
+
+        const bodyHtml = rows.map((r, idx) => {
+            const zebra = idx % 2 ? 'background:#f8fafc;' : '';
+            const cells = r.months.map((v, mi) =>
+                `<td style="${td}${CELL_COLORS[monthCellClass(v, currentYear, mi + 1)]}">${v > 0 ? fmt(v) : ''}</td>`
+            ).join('');
+            return `<tr style="${zebra}">
+                <td style="${td}color:#64748b;">${r.stt}</td>
+                <td style="${td}color:#2563eb;font-weight:600;">${escapeHtml(r.id)}</td>
+                <td style="${td}text-align:left;font-weight:600;">${escapeHtml(r.name)}</td>
+                ${cells}
+                <td style="${td}background:#e0f2fe;color:#075985;font-weight:700;">${fmt(r.total)}</td>
+            </tr>`;
+        }).join('');
+
+        const footHtml = `<tr style="background:#f1f5f9;font-weight:700;">
+            <td style="${td}text-align:right;" colspan="3">TỔNG TOÀN ĐỘI</td>
+            ${monthTotals.map(v => `<td style="${td}">${v > 0 ? fmt(v) : ''}</td>`).join('')}
+            <td style="${td}background:#1e3a8a;color:#fff;">${fmt(grand)}</td>
+        </tr>`;
+
+        const html = `
+        <div style="width:1060px;padding:6px 4px;font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;">
+            <div style="text-align:center;margin-bottom:4px;font-size:20px;font-weight:800;color:#1e3a8a;">
+                BẢNG TỔNG HỢP CÔNG NĂM ${currentYear}
+            </div>
+            <div style="text-align:center;margin-bottom:12px;font-size:11px;color:#64748b;">
+                Số công nhân: <b>${rows.length}</b> &nbsp;•&nbsp; Tổng công: <b>${fmt(grand)}</b> &nbsp;•&nbsp; Ngày xuất: ${new Date().toLocaleString('vi-VN')}
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                <thead><tr>
+                    <th style="${th}width:32px;">#</th>
+                    <th style="${th}width:62px;">Mã NV</th>
+                    <th style="${th}text-align:left;">Họ và tên</th>
+                    ${MONTHS.map(m => `<th style="${th}width:50px;">${m}</th>`).join('')}
+                    <th style="${th}width:58px;background:#0369a1;">Tổng</th>
+                </tr></thead>
+                <tbody>${bodyHtml}${footHtml}</tbody>
+            </table>
+            <div style="margin-top:10px;font-size:10px;color:#475569;display:flex;gap:14px;">
+                <span><span style="display:inline-block;width:10px;height:10px;${CELL_COLORS['yc-high']}border:1px solid #a7f3d0;"></span> ≥ 90% công</span>
+                <span><span style="display:inline-block;width:10px;height:10px;${CELL_COLORS['yc-mid']}border:1px solid #fde68a;"></span> 60 – 89%</span>
+                <span><span style="display:inline-block;width:10px;height:10px;${CELL_COLORS['yc-low']}border:1px solid #fecaca;"></span> 1 – 59%</span>
+            </div>
+        </div>`;
+
+        setExportBusy(true, 'Đang tạo PDF...');
+        html2pdf()
+            .set({
+                margin: [8, 8, 8, 8],
+                filename: `Tong_Hop_Cong_Nam_${currentYear}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+                pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' },
+            })
+            .from(html)
+            .save()
+            .then(() => {
+                setExportBusy(false);
+                showToast(`Đã xuất file PDF bảng công năm ${currentYear}!`, 'success');
+            })
+            .catch(err => {
+                console.error(err);
+                setExportBusy(false);
+                showToast('Xuất PDF thất bại!', 'error');
+            });
+    }
+
+    function escapeHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
     function render() {
         const workers = StorageManager.getWorkers().filter(w => w.trangThai === 'active');
+        lastData = { workers, matrix: {} };
         if (!workers.length) {
             $('ann-tbody').innerHTML = `<tr><td colspan="15" class="text-center text-muted py-4">Không có công nhân nào</td></tr>`;
             return;
@@ -37,6 +215,8 @@ const AnnualModule = (() => {
                 matrix[w.id][m] = t;
             });
         }
+
+        lastData = { workers, matrix };
 
         // Render table
         const tbody = $('ann-tbody');
