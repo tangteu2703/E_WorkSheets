@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
     <!-- Luxury Custom CSS -->
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/pages/account.css" />
 </head>
 
 <body>
@@ -26,8 +27,7 @@
 
         <!-- Brand -->
         <div class="sidebar-brand">
-            <video src="img/logo_03tang.mp4" autoplay loop muted playsinline style="width:32px;height:32px;object-fit:contain;border-radius:8px;flex-shrink:0;
-                       filter:drop-shadow(0 3px 8px rgba(245,158,11,.5))">
+            <video src="img/logo_03tang.mp4" autoplay loop muted playsinline>
             </video>
             <span class="sidebar-brand-text">PHẦN MỀM<br>TÍNH CÔNG</span>
             <button id="btn-collapse-sidebar" title="Thu gọn">
@@ -68,11 +68,7 @@
         <!-- Footer -->
         <div class="sidebar-footer">
 
-            <button id="btn-logout" onclick="authLogout()" title="Đăng xuất" style="width:100%;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);
-                       color:#fca5a5;border-radius:8px;padding:.45rem .5rem;
-                       font-size:.78rem;font-weight:600;cursor:pointer;
-                       display:flex;align-items:center;justify-content:center;gap:.4rem;
-                       transition:background .2s,color .2s">
+            <button id="btn-logout" class="sidebar-logout-btn" onclick="authLogout()" title="Đăng xuất">
                 <i class="bi bi-box-arrow-left"></i>
                 <span class="nav-label">Đăng xuất</span>
             </button>
@@ -89,8 +85,7 @@
 
         <!-- TOP BAR (mobile only) -->
         <div class="d-md-none tc-topbar d-flex align-items-center gap-2 px-3 py-2">
-            <button id="btn-toggle-sidebar" class="btn btn-sm border-0 d-flex align-items-center p-1"
-                style="background:rgba(255,255,255,.15);border-radius:8px">
+            <button id="btn-toggle-sidebar" class="btn btn-sm border-0 d-flex align-items-center p-1">
                 <i class="bi bi-list text-white fs-5"></i>
             </button>
             <i class="bi bi-person-badge-fill text-warning"></i>
@@ -133,7 +128,7 @@
                     <div class="stat-card-lux green">
                         <div class="stat-icon-lux green"><i class="bi bi-person-bounding-box"></i></div>
                         <div>
-                            <div class="stat-value-lux" id="acc-stat-face" style="color:#12b76a">0</div>
+                            <div class="stat-value-lux acc-stat-value-green" id="acc-stat-face">0</div>
                             <div class="stat-label-lux text-truncate">Đã cài Face ID</div>
                         </div>
                     </div>
@@ -147,7 +142,7 @@
                     <span class="fw-bold text-primary d-flex align-items-center gap-2">
                         <i class="bi bi-table"></i> Danh sách Tài Khoản
                     </span>
-                    <div class="search-box-ux input-group input-group-sm" style="max-width:300px">
+                    <div class="search-box-ux input-group input-group-sm acc-search-box">
                         <span class="input-group-text bg-white border-end-0">
                             <i class="bi bi-search text-muted"></i>
                         </span>
@@ -161,14 +156,14 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th style="width:44px">#</th>
+                                <th class="acc-col-w44">#</th>
                                 <th>Tên Đăng Nhập</th>
                                 <th>Họ Tên</th>
                                 <th>Face ID</th>
                                 <th>Quyền</th>
                                 <th>Ngày tạo</th>
-                                <th style="width:140px" class="text-center">Quét FaceID</th>
-                                <th style="width:100px" class="text-center">Thao tác</th>
+                                <th class="text-center acc-col-w140">Quét FaceID</th>
+                                <th class="text-center acc-col-w100">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody id="acc-tbody">
@@ -180,8 +175,7 @@
                 </div>
 
                 <!-- Mobile List -->
-                <div id="acc-mobile-list" class="d-lg-none d-flex flex-column p-2 p-md-3"
-                    style="background-color: #f8fafb; min-height: 200px;">
+                <div id="acc-mobile-list" class="d-lg-none d-flex flex-column p-2 p-md-3 acc-mobile-list">
                     <div class="text-center text-muted py-4">Đang tải dữ liệu...</div>
                 </div>
             </div>
@@ -252,19 +246,17 @@
      ================================================== -->
     <div class="modal fade" id="faceRegisterModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
         <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content border-0 shadow-lg" style="border-radius:24px;overflow:hidden">
+            <div class="modal-content border-0 shadow-lg acc-face-modal-content">
                 <div class="modal-body p-4 text-center">
-                    <div class="mb-3" style="font-size:3rem;color:#10b981;line-height:1"><i
+                    <div class="mb-3 acc-face-modal-icon"><i
                             class="bi bi-person-bounding-box"></i></div>
                     <h5 class="fw-bold fs-5 mb-2">Đăng ký khuôn mặt</h5>
                     <p class="text-muted small mb-4">Cập nhật dữ liệu đăng nhập bằng khuôn mặt cho tài khoản <strong
                             id="regFaceUsernameLabel" class="text-primary"></strong></p>
 
                     <div id="registerFaceWrapper" class="d-none mb-3">
-                        <div class="face-modal-cam mx-auto shadow-sm"
-                            style="width: 200px; height: 200px; border-radius: 50%; position: relative; overflow: hidden;">
-                            <video id="regVideoElement" playsinline
-                                style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
+                        <div class="face-modal-cam mx-auto shadow-sm acc-face-cam">
+                            <video id="regVideoElement" playsinline class="acc-face-video"></video>
                             <div id="regFaceOverlay" class="face-scan-overlay">
                                 <div class="scan-line"></div>
                             </div>

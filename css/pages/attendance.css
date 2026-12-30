@@ -1,0 +1,86 @@
+/* ================================================================
+   ATTENDANCE PAGE (attendance.html)
+   Page-specific styles moved out of inline style="" attributes.
+   Selectors are combined with Bootstrap component classes where
+   needed so they win exactly as the former inline styles did.
+   ================================================================ */
+
+/* ----------------------------------------------------------------
+   TOOLBAR — month / year / filter / search
+   ---------------------------------------------------------------- */
+.form-select.att-month-select {
+    width: 130px;
+}
+
+.form-control.att-year-input {
+    width: 95px;
+}
+
+.bi.att-filter-icon {
+    font-size: .75rem;
+}
+
+.form-select.att-filter-select {
+    width: 150px;
+}
+
+.att-search-wrap {
+    min-width: 200px;
+}
+
+/* ----------------------------------------------------------------
+   TOOLBAR — legend badges
+   ---------------------------------------------------------------- */
+.att-legend {
+    white-space: nowrap;
+}
+
+.badge.att-legend-badge {
+    font-size: .78rem;
+    border-radius: 20px;
+}
+
+.badge.att-legend-full {
+    background: rgba(16,185,129,.15);
+    color: #047857;
+    border: 1px solid rgba(16,185,129,.35);
+}
+
+.badge.att-legend-half {
+    background: rgba(124,58,237,.15);
+    color: #6d28d9;
+    border: 1px solid rgba(124,58,237,.35);
+}
+
+.badge.att-legend-off {
+    background: rgba(239,68,68,.15);
+    color: #b91c1c;
+    border: 1px solid rgba(239,68,68,.35);
+}
+
+.badge.att-legend-empty {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+}
+
+/* ----------------------------------------------------------------
+   BATCH ACTION BAR
+   ---------------------------------------------------------------- */
+.batch-info .att-bolt-icon {
+    color: #fbbf24;
+}
+
+/* ----------------------------------------------------------------
+   GRID CARD HEADER — hidden Excel file input
+   ---------------------------------------------------------------- */
+.att-import-file-input {
+    display: none;
+}
+
+/* ----------------------------------------------------------------
+   MODAL — confirm dialog
+   ---------------------------------------------------------------- */
+.modal-dialog.att-confirm-dialog {
+    max-width: 380px;
+}

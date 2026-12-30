@@ -1,0 +1,150 @@
+/* ================================================================
+   ADVANCES PAGE (advances.html)
+   Styles moved out of inline style="" attributes.
+   Selectors are qualified where Bootstrap / style.css rules would
+   otherwise override the former inline declarations.
+   ================================================================ */
+
+/* ----------------------------------------------------------------
+   TOOLBAR (card header)
+   ---------------------------------------------------------------- */
+.adv-header-nowrap {
+    flex-wrap: nowrap;
+}
+
+/* beats Bootstrap .form-control { width: 100% } */
+.form-control.adv-year-input {
+    width: 74px;
+}
+
+.adv-search-box {
+    min-width: 140px;
+    max-width: 280px;
+}
+
+/* beats Bootstrap .badge color / font-size */
+.badge.adv-badge-owner {
+    background: #fef3c7;
+    color: #92400e;
+    font-size: .72rem;
+    font-weight: 600;
+}
+
+.badge.adv-badge-worker {
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: .72rem;
+    font-weight: 600;
+}
+
+/* ----------------------------------------------------------------
+   TEXT HELPERS (colors / sizes)
+   ---------------------------------------------------------------- */
+.adv-text-owner {
+    color: #92400e;
+}
+
+.adv-text-worker {
+    color: #1d4ed8;
+}
+
+/* th variants beat .table thead th { color } from style.css */
+.adv-text-owner-dark,
+.table thead th.adv-text-owner-dark {
+    color: #78350f;
+}
+
+.adv-text-worker-dark,
+.table thead th.adv-text-worker-dark {
+    color: #1e3a8a;
+}
+
+.adv-fs-095 {
+    font-size: .95rem;
+}
+
+.adv-fs-110 {
+    font-size: 1.1rem;
+}
+
+/* ----------------------------------------------------------------
+   PANELS: CHỦ NHÀ | CÔNG NHÂN
+   ---------------------------------------------------------------- */
+/* beats Bootstrap .border { border: ... !important } */
+.border.adv-panel-owner {
+    border-color: #fde68a !important;
+}
+
+.border.adv-panel-worker {
+    border-color: #bfdbfe !important;
+}
+
+.adv-panel-header-owner {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border-bottom: 1px solid #fcd34d;
+}
+
+.adv-panel-header-worker {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    border-bottom: 1px solid #93c5fd;
+}
+
+.badge.adv-count-badge-owner {
+    background: #92400e;
+    color: #fff;
+    font-size: .7rem;
+}
+
+.badge.adv-count-badge-worker {
+    background: #1d4ed8;
+    color: #fff;
+    font-size: .7rem;
+}
+
+/* beats .text-muted { color: ... !important } and .small { font-size } */
+.text-muted.adv-total-label-owner {
+    font-size: .7rem;
+    color: #a16207 !important;
+}
+
+.text-muted.adv-total-label-worker {
+    font-size: .7rem;
+    color: #2563eb !important;
+}
+
+/* ----------------------------------------------------------------
+   TABLES & MOBILE LISTS
+   ---------------------------------------------------------------- */
+/* beats .table { font-size: .875rem } from style.css */
+.table.adv-table {
+    font-size: .88rem;
+}
+
+.adv-bg-owner-soft {
+    background: #fffbeb;
+}
+
+.adv-bg-worker-soft {
+    background: #eff6ff;
+}
+
+.adv-col-w36 {
+    width: 36px;
+}
+
+.adv-col-w72 {
+    width: 72px;
+}
+
+.adv-mobile-list {
+    min-height: 80px;
+}
+
+/* ----------------------------------------------------------------
+   MODAL: Thêm / Sửa Ứng Tiền
+   ---------------------------------------------------------------- */
+/* beats Bootstrap .form-text { font-size: .875em } */
+.form-text.adv-amount-hint {
+    font-size: 0.8rem;
+    font-style: italic;
+}

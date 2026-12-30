@@ -21,6 +21,7 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="css/home.css?v=3.2.0">
+    <link rel="stylesheet" href="css/pages/index.css" />
 </head>
 
 <body>
@@ -130,18 +131,17 @@
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2" href="#">
                 <video src="img/logo_03tang.mp4" autoplay loop muted playsinline
-                    style="width:40px;height:40px;object-fit:contain;border-radius:8px;filter:drop-shadow(0 4px 10px rgba(232,160,32,.45))"></video>
+                    class="home-nav-logo-vid"></video>
                 <div class="lh-1">
-                    <span class="fw-800 fs-5 text-uppercase d-block"
-                        style="font-family:'Cinzel',serif;letter-spacing:.08em;color:var(--primary)">03.Tang</span>
+                    <span class="fw-800 fs-5 text-uppercase d-block home-nav-brand-name">03.Tang</span>
                     <span
-                        style="font-size:.6rem;font-weight:700;letter-spacing:.15em;color:var(--text-muted)">CONSTRUCTION</span>
+                        class="home-nav-brand-sub">CONSTRUCTION</span>
                 </div>
             </a>
 
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                 aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-                <i class="bi bi-list fs-2" style="color:var(--primary)"></i>
+                <i class="bi bi-list fs-2 home-color-primary"></i>
             </button>
 
             <div class="collapse navbar-collapse" id="mainNav">
@@ -274,36 +274,34 @@
         <div class="container py-4">
             <div class="row align-items-center g-4 g-lg-5 mb-4">
                 <div class="col-lg-6" data-aos="fade-right">
-                    <p style="color:var(--text-secondary);font-size:1.05rem;margin-bottom:1.5rem">
+                    <p class="home-visualizer-lead">
                         <br>Biến bản vẽ tay, ảnh sketch thành phối cảnh sống động chỉ trong vài phút
                         chỉ với vài cú nhấp chuột!
                         <br>Trải nghiệm công cụ mô phỏng thiết kế đỉnh cao. Di chuyển thanh trượt để so sánh
                         bản vẽ tay kỹ thuật với hình ảnh công trình hoàn thiện thực tế.
                     </p>
                     <div class="project-info-card">
-                        <h3 id="projectTitle" class="fs-4 mb-2" style="color:var(--text-primary)">Đang tải...</h3>
-                        <p id="projectDesc" class="small mb-3" style="color:var(--text-secondary)">Đang tải...</p>
+                        <h3 id="projectTitle" class="fs-4 mb-2 home-color-heading">Đang tải...</h3>
+                        <p id="projectDesc" class="small mb-3 home-color-secondary">Đang tải...</p>
                         <div class="d-flex align-items-center justify-content-between">
-                            <span class="small fw-semibold" style="color:var(--text-secondary)">Chi phí ước tính:</span>
-                            <span id="projectCost" class="fw-bold fs-5" style="color:var(--primary)">0 VNĐ</span>
+                            <span class="small fw-semibold home-color-secondary">Chi phí ước tính:</span>
+                            <span id="projectCost" class="fw-bold fs-5 home-color-primary">0 VNĐ</span>
                         </div>
                     </div>
 
-                    <div class="text-center small mt-3" style="color:var(--text-muted)">
-                        <i class="bi bi-hand-index-thumb me-1" style="color:var(--primary)"></i>
+                    <div class="text-center small mt-3 home-color-muted">
+                        <i class="bi bi-hand-index-thumb me-1 home-color-primary"></i>
                         Kéo thanh trượt hoặc nhấn bản phác thảo góc trên để so sánh
                     </div>
                 </div>
 
                 <div class="col-lg-6" data-aos="fade-left">
                     <div id="showcaseContainer" class="showcase-container">
-                        <div class="showcase-image-layer showcase-render"
-                            style="background-image:url('img/project_villa.png');"></div>
-                        <div id="showcaseSketch" class="showcase-image-layer showcase-sketch"
-                            style="background-image:url('img/sketch_villa.png');"></div>
+                        <div class="showcase-image-layer showcase-render home-showcase-render-bg"></div>
+                        <div id="showcaseSketch" class="showcase-image-layer showcase-sketch home-showcase-sketch-bg"></div>
                         <div id="sliderBar" class="comparison-slider-bar">
                             <div id="sliderHandle" class="comparison-handle">
-                                <i class="bi bi-arrows-left-right" style="color:#000;font-size:.8rem"></i>
+                                <i class="bi bi-arrows-left-right home-compare-icon"></i>
                             </div>
                         </div>
                         <div id="sketchPreview" class="sketch-preview-card" title="Click để chạy hiệu ứng quét bản vẽ">
@@ -316,8 +314,7 @@
 
             <!-- Categories -->
             <div class="categories-wrapper mt-4" data-aos="fade-up">
-                <h4 class="fs-6 text-uppercase text-center mb-3 fw-bold"
-                    style="color:var(--text-secondary);letter-spacing:.12em">Danh Mục Công Trình & Thiết Kế</h4>
+                <h4 class="fs-6 text-uppercase text-center mb-3 fw-bold home-categories-title">Danh Mục Công Trình & Thiết Kế</h4>
                 <div class="categories-container">
                     <div class="category-tab" data-cat="phong-khach"><i class="bi bi-layout-sidebar"></i><span>Phòng
                             khách</span></div>
@@ -345,8 +342,7 @@
     <!-- ══════════════════════════════════════════════
          SERVICES SECTION
          ══════════════════════════════════════════════ -->
-    <section id="services" class="py-5"
-        style="background:var(--bg-card);border-top:1px solid var(--border-color);border-bottom:1px solid var(--border-color)">
+    <section id="services" class="py-5 home-bg-card home-border-top home-border-bottom">
         <div class="container py-4">
             <div class="text-center mb-5" data-aos="fade-up">
                 <span class="section-label justify-content-center">
@@ -355,7 +351,7 @@
                     <span class="sl-line"></span>
                 </span>
                 <h2 class="display-5 display-font mt-2">Dịch Vụ Thiết Kế & Thi Công Trọn Gói</h2>
-                <p style="color:var(--text-secondary);max-width:540px;margin:0 auto">
+                <p class="home-services-lead">
                     Chúng tôi đồng hành cùng khách hàng từ ý tưởng phác thảo đến khi trao chìa khóa bàn giao công trình
                     hoàn mỹ.
                 </p>
@@ -403,8 +399,8 @@
                     </span>
                     <h2 class="display-5 display-font mt-2">Mẫu Thiết Kế Thương Mại</h2>
                 </div>
-                <div class="btn-group rounded-pill overflow-hidden border"
-                    style="border-color:var(--border-color)!important" role="group">
+                <div class="btn-group rounded-pill overflow-hidden border home-filter-group"
+                    role="group">
                     <button type="button" id="btnFilterActive" class="btn btn-outline-primary active btn-sm px-4">Theo
                         bộ lọc</button>
                     <button type="button" id="btnFilterAll" class="btn btn-outline-primary btn-sm px-4">Tất cả
@@ -413,8 +409,8 @@
             </div>
             <div id="catalogGrid" class="row g-4">
                 <div class="col-12 text-center py-5">
-                    <div class="spinner-border mb-2" role="status" style="color:var(--primary)"></div>
-                    <div style="color:var(--text-secondary)">Đang chuẩn bị danh mục thiết kế...</div>
+                    <div class="spinner-border mb-2 home-color-primary" role="status"></div>
+                    <div class="home-color-secondary">Đang chuẩn bị danh mục thiết kế...</div>
                 </div>
             </div>
         </div>
@@ -423,16 +419,15 @@
     <!-- ══════════════════════════════════════════════
          AI LAB CTA
          ══════════════════════════════════════════════ -->
-    <section id="pricing" class="py-5" style="background:var(--bg-card);border-top:1px solid var(--border-color)">
+    <section id="pricing" class="py-5 home-bg-card home-border-top">
         <div class="container">
             <div class="ai-lab-card" data-aos="zoom-in">
                 <div class="row align-items-center g-4">
                     <div class="col-lg-8">
-                        <span class="badge fw-bold mb-3 px-3 py-2 rounded"
-                            style="background:var(--primary);color:#050508;letter-spacing:.06em">CÔNG NGHỆ ĐỘT
+                        <span class="badge fw-bold mb-3 px-3 py-2 rounded home-lab-badge">CÔNG NGHỆ ĐỘT
                             PHÁ</span>
                         <h3 class="fs-2 mb-2 display-font">Thiết Kế Nhanh Bằng Trí Tuệ Nhân Tạo AI</h3>
-                        <p style="color:var(--text-secondary);margin-bottom:0">
+                        <p class="home-lab-desc">
                             Tải lên bản vẽ nháp nguệch ngoạc của bạn, hệ thống AI độc quyền sẽ tự động phân tích không
                             gian
                             và tạo ra biệt thự nhà 3D thực tế chỉ trong 5 phút. Hãy trải nghiệm ngay hôm nay!
@@ -451,7 +446,7 @@
     <!-- ══════════════════════════════════════════════
          CONTACT SECTION
          ══════════════════════════════════════════════ -->
-    <section id="contact" class="py-5" style="border-top:1px solid var(--border-color)">
+    <section id="contact" class="py-5 home-border-top">
         <div class="container py-4">
             <div class="row g-5">
                 <div class="col-lg-6" data-aos="fade-right">
@@ -460,7 +455,7 @@
                         ĐỒNG HÀNH CÙNG BẠN
                     </span>
                     <h2 class="fs-2 mb-4 display-font mt-1">Đội Ngũ Kiến Trúc Sư Chuyên Nghiệp</h2>
-                    <p style="color:var(--text-secondary);margin-bottom:1.5rem">
+                    <p class="home-contact-lead">
                         Chúng tôi sở hữu đội ngũ hơn 50 kiến trúc sư và kỹ sư xây dựng dày dặn kinh nghiệm, tận tâm
                         kiến tạo những không gian sống đẳng cấp hàng đầu. Mọi quá trình thi công đều được quản lý
                         khoa học, bảo đảm tiến độ chuẩn xác.
@@ -469,17 +464,17 @@
                         <img src="img/team_construction.png" class="w-100 h-100 object-fit-cover"
                             alt="Đội ngũ kỹ sư thiết kế công trình">
                     </div>
-                    <div class="d-flex flex-column gap-3 small" style="color:var(--text-secondary)">
+                    <div class="d-flex flex-column gap-3 small home-color-secondary">
                         <div class="d-flex align-items-center gap-3">
-                            <i class="bi bi-geo-alt-fill fs-5" style="color:var(--primary)"></i>
+                            <i class="bi bi-geo-alt-fill fs-5 home-color-primary"></i>
                             <span>Số nhà 62A - Xã Hà Tây - Thành phố Hải Phòng</span>
                         </div>
                         <div class="d-flex align-items-center gap-3">
-                            <i class="bi bi-telephone-fill fs-5" style="color:var(--primary)"></i>
+                            <i class="bi bi-telephone-fill fs-5 home-color-primary"></i>
                             <span>Hotline: 0987.654.321 — Điện thoại: 028.3828.1990</span>
                         </div>
                         <div class="d-flex align-items-center gap-3">
-                            <i class="bi bi-envelope-at-fill fs-5" style="color:var(--primary)"></i>
+                            <i class="bi bi-envelope-at-fill fs-5 home-color-primary"></i>
                             <span>contact@03tangconstruction.vn</span>
                         </div>
                     </div>
@@ -487,7 +482,7 @@
                 <div class="col-lg-6" data-aos="fade-left">
                     <div class="premium-card p-4 p-md-5">
                         <h3 class="fs-4 mb-2 display-font">Đăng Ký Nhận Tư Vấn Thiết Kế</h3>
-                        <p class="small mb-4" style="color:var(--text-secondary)">
+                        <p class="small mb-4 home-color-secondary">
                             Để lại thông tin bên dưới, chuyên viên tư vấn sẽ liên hệ và báo giá thiết kế chi tiết
                             trong vòng 2 giờ làm việc.
                         </p>
@@ -540,17 +535,17 @@
                 <div class="col-lg-4">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <video src="img/logo_03tang.mp4" autoplay loop muted playsinline
-                            style="width:36px;height:36px;object-fit:contain;border-radius:8px"></video>
-                        <span class="fw-800 fs-5" style="font-family:'Cinzel',serif;color:var(--primary)">03.Tang
+                            class="home-footer-logo-vid"></video>
+                        <span class="fw-800 fs-5 home-footer-brand-name">03.Tang
                             Construction</span>
                     </div>
-                    <p class="small" style="color:var(--text-secondary)">
+                    <p class="small home-color-secondary">
                         Đơn vị tư vấn thiết kế và thi công xây dựng trọn gói biệt thự, nhà phố, cao ốc hiện đại
                         với độ hoàn mỹ cao nhất.
                     </p>
                 </div>
                 <div class="col-6 col-lg-3 offset-lg-1">
-                    <h5 class="fs-6 mb-3 text-uppercase" style="letter-spacing:.12em;color:var(--primary)">Khám Phá</h5>
+                    <h5 class="fs-6 mb-3 text-uppercase home-footer-heading">Khám Phá</h5>
                     <ul class="list-unstyled d-flex flex-column gap-2 small">
                         <li><a href="#visualizer" class="hover-link">AI Sketch-to-Render</a></li>
                         <li><a href="#services" class="hover-link">Tính năng & Dịch vụ</a></li>
@@ -558,7 +553,7 @@
                     </ul>
                 </div>
                 <div class="col-6 col-lg-3">
-                    <h5 class="fs-6 mb-3 text-uppercase" style="letter-spacing:.12em;color:var(--primary)">Hệ Thống</h5>
+                    <h5 class="fs-6 mb-3 text-uppercase home-footer-heading">Hệ Thống</h5>
                     <ul class="list-unstyled d-flex flex-column gap-2 small">
                         <li><a href="login.html" class="hover-link">Cổng Đăng Nhập Quản Trị</a></li>
                         <li><a href="workers.html" class="hover-link">Quản lý Bảng Công Nhân</a></li>
@@ -566,9 +561,8 @@
                     </ul>
                 </div>
             </div>
-            <hr style="opacity:.08;border-color:var(--primary)">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 small"
-                style="color:var(--text-secondary)">
+            <hr class="home-footer-divider">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 small home-color-secondary">
                 <span>2026 &copy; E-WorkSheets Construction Lab. Mọi quyền được bảo lưu.</span>
                 <div class="d-flex gap-3 fs-5">
                     <a href="#" class="hover-link"><i class="bi bi-facebook"></i></a>

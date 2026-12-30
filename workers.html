@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
     <!-- Luxury Custom CSS -->
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/pages/workers.css" />
 </head>
 
 <body>
@@ -26,8 +27,7 @@
 
         <!-- Brand -->
         <div class="sidebar-brand">
-            <video src="img/logo_03tang.mp4" autoplay loop muted playsinline style="width:32px;height:32px;object-fit:contain;border-radius:8px;flex-shrink:0;
-                       filter:drop-shadow(0 3px 8px rgba(245,158,11,.5))">
+            <video src="img/logo_03tang.mp4" autoplay loop muted playsinline>
             </video>
             <span class="sidebar-brand-text">PHẦN MỀM<br>TÍNH CÔNG</span>
             <button id="btn-collapse-sidebar" title="Thu gọn">
@@ -68,11 +68,7 @@
         <!-- Footer -->
         <div class="sidebar-footer">
 
-            <button id="btn-logout" onclick="authLogout()" title="Đăng xuất" style="width:100%;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);
-                       color:#fca5a5;border-radius:8px;padding:.45rem .5rem;
-                       font-size:.78rem;font-weight:600;cursor:pointer;
-                       display:flex;align-items:center;justify-content:center;gap:.4rem;
-                       transition:background .2s,color .2s">
+            <button id="btn-logout" class="sidebar-logout-btn" onclick="authLogout()" title="Đăng xuất">
                 <i class="bi bi-box-arrow-left"></i>
                 <span class="nav-label">Đăng xuất</span>
             </button>
@@ -89,8 +85,7 @@
 
         <!-- TOP BAR (mobile only) -->
         <div class="d-md-none tc-topbar d-flex align-items-center gap-2 px-3 py-2">
-            <button id="btn-toggle-sidebar" class="btn btn-sm border-0 d-flex align-items-center p-1"
-                style="background:rgba(255,255,255,.15);border-radius:8px">
+            <button id="btn-toggle-sidebar" class="btn btn-sm border-0 d-flex align-items-center p-1">
                 <i class="bi bi-list text-white fs-5"></i>
             </button>
             <i class="bi bi-calendar2-check-fill text-warning"></i>
@@ -132,7 +127,7 @@
                     <div class="stat-card-lux green">
                         <div class="stat-icon-lux green"><i class="bi bi-person-check-fill"></i></div>
                         <div>
-                            <div class="stat-value-lux" id="wk-stat-active" style="color:#12b76a">0</div>
+                            <div class="stat-value-lux wk-stat-value-green" id="wk-stat-active">0</div>
                             <div class="stat-label-lux text-truncate">Đang làm</div>
                         </div>
                     </div>
@@ -141,7 +136,7 @@
                     <div class="stat-card-lux purple">
                         <div class="stat-icon-lux purple"><i class="bi bi-diagram-3-fill"></i></div>
                         <div>
-                            <div class="stat-value-lux" id="wk-stat-depts" style="color:#7c3aed">0</div>
+                            <div class="stat-value-lux wk-stat-value-purple" id="wk-stat-depts">0</div>
                             <div class="stat-label-lux">Phòng ban</div>
                         </div>
                     </div>
@@ -155,7 +150,7 @@
                     <span class="fw-bold text-primary d-flex align-items-center gap-2">
                         <i class="bi bi-table"></i> Danh sách
                     </span>
-                    <div class="search-box-ux input-group input-group-sm" style="max-width:300px">
+                    <div class="search-box-ux input-group input-group-sm wk-search-box">
                         <span class="input-group-text bg-white border-end-0">
                             <i class="bi bi-search text-muted"></i>
                         </span>
@@ -169,7 +164,7 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th style="width:44px">#</th>
+                                <th class="wk-col-w44">#</th>
                                 <th>Mã công nhân</th>
                                 <th>Họ Tên</th>
                                 <th class="d-none d-md-table-cell">Ngày Sinh</th>
@@ -177,7 +172,7 @@
                                 <th class="d-none d-md-table-cell">Phòng Ban</th>
                                 <th class="d-none d-lg-table-cell">Chức Vụ</th>
                                 <th class="d-none d-md-table-cell">Trạng Thái</th>
-                                <th style="width:80px" class="text-center">Thao tác</th>
+                                <th class="text-center wk-col-w80">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody id="wk-tbody">
@@ -189,8 +184,7 @@
                 </div>
 
                 <!-- Mobile List -->
-                <div id="wk-mobile-list" class="d-lg-none d-flex flex-column p-2 p-md-3"
-                    style="background-color: #f8fafb; min-height: 200px;">
+                <div id="wk-mobile-list" class="d-lg-none d-flex flex-column p-2 p-md-3 wk-mobile-list">
                     <div class="text-center text-muted py-4">Đang tải...</div>
                 </div>
             </div>

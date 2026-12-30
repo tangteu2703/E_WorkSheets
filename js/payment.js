@@ -427,7 +427,7 @@ const PaymentModule = (() => {
             mobileListEl.innerHTML = mobileHtml;
         }
 
-        $('pay-summary').innerHTML = `<div class="d-flex gap-2 flex-wrap mb-3">
+        $('pay-summary').innerHTML = `<div class="d-flex gap-2 flex-wrap justify-content-center align-items-center">
             <span class="badge rounded-pill px-3 py-2" style="background:#ecfdf5;color:#065f46">
                 <i class="bi bi-people-fill me-1"></i>${yearRows.length} người
             </span>

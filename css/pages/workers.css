@@ -1,0 +1,33 @@
+/* ============================================================
+   WORKERS PAGE (workers.html)
+   ============================================================ */
+
+/* ---------- Stat cards: value colors ---------- */
+/* Combined with .stat-value-lux to beat its base color rule (css/style.css) */
+.stat-value-lux.wk-stat-value-green {
+    color: #12b76a;
+}
+
+.stat-value-lux.wk-stat-value-purple {
+    color: #7c3aed;
+}
+
+/* ---------- Table card header: search box ---------- */
+.search-box-ux.wk-search-box {
+    max-width: 300px;
+}
+
+/* ---------- Desktop table: column widths ---------- */
+.table thead th.wk-col-w44 {
+    width: 44px;
+}
+
+.table thead th.wk-col-w80 {
+    width: 80px;
+}
+
+/* ---------- Mobile list ---------- */
+.wk-mobile-list {
+    background-color: #f8fafb;
+    min-height: 200px;
+}

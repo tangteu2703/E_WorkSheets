@@ -1,0 +1,106 @@
+/* ================================================================
+   _layout.html — page-specific styles (moved from inline styles)
+   ================================================================ */
+
+/* ----------------------------------------------------------------
+   STAT CARDS
+   ---------------------------------------------------------------- */
+.stat-value-lux.lay-stat-green {
+    color: #12b76a;
+}
+
+.stat-value-lux.lay-stat-purple {
+    color: #7c3aed;
+}
+
+/* ----------------------------------------------------------------
+   SEARCH BOX
+   ---------------------------------------------------------------- */
+.input-group.lay-search-group {
+    max-width: 230px;
+}
+
+/* ----------------------------------------------------------------
+   TABLE COLUMN WIDTHS
+   ---------------------------------------------------------------- */
+th.lay-col-w30 {
+    width: 30px;
+}
+
+th.lay-col-w44 {
+    width: 44px;
+}
+
+th.lay-col-w50 {
+    width: 50px;
+}
+
+th.lay-col-w80 {
+    width: 80px;
+}
+
+/* ----------------------------------------------------------------
+   TOOLBAR INPUTS
+   ---------------------------------------------------------------- */
+.form-select.lay-w-auto {
+    width: auto;
+}
+
+.form-control.lay-year-input {
+    width: 90px;
+}
+
+.form-control.lay-year-input-lg {
+    width: 95px;
+}
+
+/* ----------------------------------------------------------------
+   ATTENDANCE LEGEND BADGES
+   ---------------------------------------------------------------- */
+.badge.lay-legend {
+    font-size: .78rem;
+    border-radius: 20px;
+}
+
+.badge.lay-legend-full {
+    background: rgba(18, 183, 106, .12);
+    color: #065f46;
+}
+
+.badge.lay-legend-half {
+    background: rgba(124, 58, 237, .1);
+    color: #5b21b6;
+}
+
+.badge.lay-legend-off {
+    background: rgba(240, 68, 56, .1);
+    color: #991b1b;
+}
+
+.badge.lay-legend-empty {
+    background: #f1f5f9;
+    color: #6b7280;
+}
+
+/* ----------------------------------------------------------------
+   ANNUAL SUMMARY CARDS
+   ---------------------------------------------------------------- */
+.card.lay-card-rounded {
+    border-radius: 16px !important;
+}
+
+.card.lay-card-summary {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: white;
+}
+
+.lay-top3-title {
+    color: var(--primary-dark);
+}
+
+/* ----------------------------------------------------------------
+   ANNUAL DETAIL TABLE
+   ---------------------------------------------------------------- */
+.table.lay-table-xs {
+    font-size: .78rem;
+}

@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
     <!-- Luxury Custom CSS -->
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/pages/attendance.css" />
 </head>
 
 <body>
@@ -26,8 +27,7 @@
 
         <!-- Brand -->
         <div class="sidebar-brand">
-            <video src="img/logo_03tang.mp4" autoplay loop muted playsinline style="width:32px;height:32px;object-fit:contain;border-radius:8px;flex-shrink:0;
-                       filter:drop-shadow(0 3px 8px rgba(245,158,11,.5))">
+            <video src="img/logo_03tang.mp4" autoplay loop muted playsinline>
             </video>
             <span class="sidebar-brand-text">PHẦN MỀM<br>TÍNH CÔNG</span>
             <button id="btn-collapse-sidebar" title="Thu gọn">
@@ -68,11 +68,7 @@
         <!-- Footer -->
         <div class="sidebar-footer">
 
-            <button onclick="authLogout()" title="Đăng xuất" style="width:100%;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);
-                       color:#fca5a5;border-radius:8px;padding:.45rem .5rem;
-                       font-size:.78rem;font-weight:600;cursor:pointer;
-                       display:flex;align-items:center;justify-content:center;gap:.4rem;
-                       transition:background .2s">
+            <button class="sidebar-logout-btn" onclick="authLogout()" title="Đăng xuất">
                 <i class="bi bi-box-arrow-left"></i>
                 <span class="nav-label">Đăng xuất</span>
             </button>
@@ -89,8 +85,7 @@
 
         <!-- TOP BAR (mobile only) -->
         <div class="d-md-none tc-topbar d-flex align-items-center gap-2 px-3 py-2">
-            <button id="btn-toggle-sidebar" class="btn btn-sm border-0 d-flex align-items-center p-1"
-                style="background:rgba(255,255,255,.15);border-radius:8px">
+            <button id="btn-toggle-sidebar" class="btn btn-sm border-0 d-flex align-items-center p-1">
                 <i class="bi bi-list text-white fs-5"></i>
             </button>
             <i class="bi bi-calendar2-check-fill text-warning"></i>
@@ -118,7 +113,7 @@
                     <div class="d-flex align-items-center flex-wrap flex-sm-nowrap gap-2 gap-md-3 flex-grow-1">
                         <div class="d-flex align-items-center gap-2">
                             <label class="fw-semibold small text-muted mb-0"><i class="bi bi-moon-stars-fill text-warning me-1"></i>Tháng Âm Lịch</label>
-                            <select id="att-month" class="form-select form-select-sm" style="width:130px">
+                            <select id="att-month" class="form-select form-select-sm att-month-select">
                                 <option value="1">Tháng 1</option>
                                 <option value="2">Tháng 2</option>
                                 <option value="3">Tháng 3</option>
@@ -135,19 +130,19 @@
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <label class="fw-semibold small text-muted mb-0">Năm Âm Lịch</label>
-                            <input id="att-year" type="number" class="form-control form-control-sm"
-                                style="width:95px" min="2020" max="2099" />
+                            <input id="att-year" type="number" class="form-control form-control-sm att-year-input"
+                                min="2020" max="2099" />
                         </div>
 
                         <div class="d-flex align-items-center gap-2">
-                            <label class="fw-semibold small text-muted mb-0"><i class="bi bi-funnel-fill me-1 text-primary" style="font-size:.75rem"></i>Lọc</label>
-                            <select id="att-status-filter" class="form-select form-select-sm" style="width:150px">
+                            <label class="fw-semibold small text-muted mb-0"><i class="bi bi-funnel-fill me-1 text-primary att-filter-icon"></i>Lọc</label>
+                            <select id="att-status-filter" class="form-select form-select-sm att-filter-select">
                                 <option value="all">Tất cả</option>
                                 <option value="has_work">Có công</option>
                                 <option value="no_work">Không có công</option>
                             </select>
                         </div>
-                        <div class="d-flex align-items-center flex-grow-1" style="min-width:200px;">
+                        <div class="d-flex align-items-center flex-grow-1 att-search-wrap">
                             <div class="input-group input-group-sm w-100">
                                 <span class="input-group-text bg-white border-end-0 text-muted">
                                     <i class="bi bi-search"></i>
@@ -158,19 +153,14 @@
                         </div>
                     </div>
                     <!-- Legend badges -->
-                    <div class="d-flex gap-2 flex-nowrap align-items-center flex-shrink-0 overflow-auto py-1"
-                        style="white-space: nowrap;">
-                        <span class="badge px-3 py-2 text-nowrap"
-                            style="background:rgba(16,185,129,.15);color:#047857;font-size:.78rem;border-radius:20px;border:1px solid rgba(16,185,129,.35)">1
+                    <div class="d-flex gap-2 flex-nowrap align-items-center flex-shrink-0 overflow-auto py-1 att-legend">
+                        <span class="badge px-3 py-2 text-nowrap att-legend-badge att-legend-full">1
                             – Cả ngày</span>
-                        <span class="badge px-3 py-2 text-nowrap"
-                            style="background:rgba(124,58,237,.15);color:#6d28d9;font-size:.78rem;border-radius:20px;border:1px solid rgba(124,58,237,.35)">0.5
+                        <span class="badge px-3 py-2 text-nowrap att-legend-badge att-legend-half">0.5
                             – Nửa ngày</span>
-                        <span class="badge px-3 py-2 text-nowrap"
-                            style="background:rgba(239,68,68,.15);color:#b91c1c;font-size:.78rem;border-radius:20px;border:1px solid rgba(239,68,68,.35)">—
+                        <span class="badge px-3 py-2 text-nowrap att-legend-badge att-legend-off">—
                             Nghỉ</span>
-                        <span class="badge px-3 py-2 text-nowrap"
-                            style="background:#f1f5f9;color:#64748b;font-size:.78rem;border-radius:20px;border:1px solid #cbd5e1">trống – Chưa
+                        <span class="badge px-3 py-2 text-nowrap att-legend-badge att-legend-empty">trống – Chưa
                             chấm</span>
                     </div>
                 </div>
@@ -205,7 +195,7 @@
                 <!-- Phần Batch info + Bỏ chọn — chỉ hiện khi có chọn NV + Ngày -->
                 <div class="batch-divider" id="batch-sel-divider" style="display:none"></div>
                 <span class="batch-info" id="batch-sel-info" style="display:none">
-                    <i class="bi bi-lightning-charge-fill" style="color:#fbbf24"></i>
+                    <i class="bi bi-lightning-charge-fill att-bolt-icon"></i>
                     <strong id="batch-count-workers">0</strong> NV ×
                     <strong id="batch-count-days">0</strong> ngày
                 </span>
@@ -230,7 +220,7 @@
                             <i class="bi bi-file-earmark-arrow-up-fill"></i> <span class="d-none d-sm-inline">Nhập</span> Excel
                         </button>
                         <!-- Input ẩn để chọn file Excel -->
-                        <input type="file" id="att-import-file" accept=".xlsx,.xls" style="display:none">
+                        <input type="file" id="att-import-file" accept=".xlsx,.xls" class="att-import-file-input">
                         <button id="att-btn-export-excel"
                             class="btn btn-sm btn-outline-success d-flex align-items-center justify-content-center gap-1 px-2 px-md-3 text-nowrap">
                             <i class="bi bi-file-earmark-excel-fill"></i> <span class="d-none d-sm-inline">Xuất</span>
@@ -278,7 +268,7 @@
      MODAL: Confirm Dialog
      ================================================== -->
     <div id="confirm-modal" class="modal fade" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered" style="max-width:380px">
+        <div class="modal-dialog modal-dialog-centered att-confirm-dialog">
             <div class="modal-content text-center">
                 <div class="modal-body py-4 px-4">
                     <div class="fs-1 mb-2" id="confirm-icon">⚠️</div>

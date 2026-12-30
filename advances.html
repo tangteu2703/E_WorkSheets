@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
     <!-- Luxury Custom CSS -->
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/pages/advances.css" />
 </head>
 
 <body>
@@ -26,8 +27,7 @@
 
         <!-- Brand -->
         <div class="sidebar-brand">
-            <video src="img/logo_03tang.mp4" autoplay loop muted playsinline style="width:32px;height:32px;object-fit:contain;border-radius:8px;flex-shrink:0;
-                       filter:drop-shadow(0 3px 8px rgba(245,158,11,.5))">
+            <video src="img/logo_03tang.mp4" autoplay loop muted playsinline>
             </video>
             <span class="sidebar-brand-text">PHẦN MỀM<br>TÍNH CÔNG</span>
             <button id="btn-collapse-sidebar" title="Thu gọn">
@@ -68,11 +68,7 @@
         <!-- Footer -->
         <div class="sidebar-footer">
 
-            <button onclick="authLogout()" title="Đăng xuất" style="width:100%;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);
-                       color:#fca5a5;border-radius:8px;padding:.45rem .5rem;
-                       font-size:.78rem;font-weight:600;cursor:pointer;
-                       display:flex;align-items:center;justify-content:center;gap:.4rem;
-                       transition:background .2s">
+            <button class="sidebar-logout-btn" onclick="authLogout()" title="Đăng xuất">
                 <i class="bi bi-box-arrow-left"></i>
                 <span class="nav-label">Đăng xuất</span>
             </button>
@@ -89,8 +85,7 @@
 
         <!-- TOP BAR (mobile only) -->
         <div class="d-md-none tc-topbar d-flex align-items-center gap-2 px-3 py-2">
-            <button id="btn-toggle-sidebar" class="btn btn-sm border-0 d-flex align-items-center p-1"
-                style="background:rgba(255,255,255,.15);border-radius:8px">
+            <button id="btn-toggle-sidebar" class="btn btn-sm border-0 d-flex align-items-center p-1">
                 <i class="bi bi-list text-white fs-5"></i>
             </button>
             <i class="bi bi-calendar2-check-fill text-warning"></i>
@@ -117,19 +112,19 @@
             </div>
 
             <div class="card border-0 shadow-sm" data-aos="fade-up" data-aos-delay="40">
-                <div class="card-header bg-white d-flex align-items-center gap-3 py-2 px-3 px-md-4" style="flex-wrap:nowrap">
+                <div class="card-header bg-white d-flex align-items-center gap-3 py-2 px-3 px-md-4 adv-header-nowrap">
                     <!-- Tiêu đề + Năm -->
                     <span class="fw-bold text-primary d-flex align-items-center gap-2 text-nowrap flex-shrink-0">
                         <i class="bi bi-table"></i> Danh sách
                     </span>
                     <div class="d-flex align-items-center gap-2 border-start ps-3 flex-shrink-0">
                         <label class="fw-semibold small text-muted mb-0">Năm</label>
-                        <input id="adv-year-filter" type="number" class="form-control form-control-sm"
-                            style="width:74px" min="2020" max="2099" />
+                        <input id="adv-year-filter" type="number" class="form-control form-control-sm adv-year-input"
+                            min="2020" max="2099" />
                     </div>
 
                     <!-- Search — co giãn nhưng có min-width -->
-                    <div class="input-group input-group-sm search-box-ux" style="min-width:140px;max-width:280px">
+                    <div class="input-group input-group-sm search-box-ux adv-search-box">
                         <span class="input-group-text bg-white border-end-0">
                             <i class="bi bi-search text-muted"></i>
                         </span>
@@ -140,17 +135,17 @@
                     <!-- Tổng tiền tách biệt: Chủ nhà | Công nhân -->
                     <div class="d-flex align-items-center gap-2 text-nowrap ms-auto flex-shrink-0">
                         <div class="d-flex align-items-center gap-1">
-                            <span class="badge d-flex align-items-center gap-1 px-2 py-1" style="background:#fef3c7;color:#92400e;font-size:.72rem;font-weight:600">
+                            <span class="badge d-flex align-items-center gap-1 px-2 py-1 adv-badge-owner">
                                 <i class="bi bi-house-fill"></i> Chủ nhà
                             </span>
-                            <span id="adv-total-owner" class="fw-bold" style="color:#92400e;font-size:.95rem">0 VNĐ</span>
+                            <span id="adv-total-owner" class="fw-bold adv-text-owner adv-fs-095">0 VNĐ</span>
                         </div>
                         <div class="vr opacity-25"></div>
                         <div class="d-flex align-items-center gap-1">
-                            <span class="badge d-flex align-items-center gap-1 px-2 py-1" style="background:#dbeafe;color:#1d4ed8;font-size:.72rem;font-weight:600">
+                            <span class="badge d-flex align-items-center gap-1 px-2 py-1 adv-badge-worker">
                                 <i class="bi bi-people-fill"></i> Công nhân
                             </span>
-                            <span id="adv-total-worker" class="fw-bold text-danger" style="font-size:.95rem">0 VNĐ</span>
+                            <span id="adv-total-worker" class="fw-bold text-danger adv-fs-095">0 VNĐ</span>
                         </div>
                     </div>
                 </div>
@@ -162,31 +157,30 @@
 
                     <!-- ---- BẢNG CHỦ NHÀ ---- -->
                     <div class="col-12 col-xl-6">
-                        <div class="rounded-3 overflow-hidden border" style="border-color:#fde68a!important">
+                        <div class="rounded-3 overflow-hidden border adv-panel-owner">
                             <!-- Header Chủ nhà -->
-                            <div class="d-flex align-items-center justify-content-between px-3 py-2"
-                                style="background:linear-gradient(135deg,#fef3c7,#fde68a);border-bottom:1px solid #fcd34d">
+                            <div class="d-flex align-items-center justify-content-between px-3 py-2 adv-panel-header-owner">
                                 <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-house-fill" style="color:#92400e;font-size:1.1rem"></i>
-                                    <span class="fw-bold" style="color:#78350f;font-size:.95rem">Ứng Tiền — Chủ Nhà</span>
-                                    <span id="adv-count-owner" class="badge rounded-pill" style="background:#92400e;color:#fff;font-size:.7rem">0 phiếu</span>
+                                    <i class="bi bi-house-fill adv-text-owner adv-fs-110"></i>
+                                    <span class="fw-bold adv-text-owner-dark adv-fs-095">Ứng Tiền — Chủ Nhà</span>
+                                    <span id="adv-count-owner" class="badge rounded-pill adv-count-badge-owner">0 phiếu</span>
                                 </div>
                                 <div class="text-end">
-                                    <div class="text-muted small" style="font-size:.7rem;color:#a16207!important">Tổng cộng</div>
-                                    <div id="adv-card-total-owner" class="fw-bold" style="color:#92400e;font-size:1.1rem">0 VNĐ</div>
+                                    <div class="text-muted small adv-total-label-owner">Tổng cộng</div>
+                                    <div id="adv-card-total-owner" class="fw-bold adv-text-owner adv-fs-110">0 VNĐ</div>
                                 </div>
                             </div>
                             <!-- Table Chủ nhà (Desktop) -->
                             <div class="table-responsive d-none d-lg-block">
-                                <table class="table table-hover align-middle mb-0" style="font-size:.88rem">
+                                <table class="table table-hover align-middle mb-0 adv-table">
                                     <thead>
-                                        <tr style="background:#fffbeb">
-                                            <th style="width:36px" class="text-center text-muted">#</th>
-                                            <th style="color:#78350f">Họ tên</th>
-                                            <th style="color:#78350f">Ngày ứng</th>
-                                            <th class="text-end" style="color:#78350f">Số tiền</th>
-                                            <th style="color:#78350f">Ghi chú</th>
-                                            <th style="width:72px"></th>
+                                        <tr class="adv-bg-owner-soft">
+                                            <th class="text-center text-muted adv-col-w36">#</th>
+                                            <th class="adv-text-owner-dark">Họ tên</th>
+                                            <th class="adv-text-owner-dark">Ngày ứng</th>
+                                            <th class="text-end adv-text-owner-dark">Số tiền</th>
+                                            <th class="adv-text-owner-dark">Ghi chú</th>
+                                            <th class="adv-col-w72"></th>
                                         </tr>
                                     </thead>
                                     <tbody id="adv-tbody-owner">
@@ -195,37 +189,36 @@
                                 </table>
                             </div>
                             <!-- Mobile Chủ nhà -->
-                            <div id="adv-mobile-owner" class="d-lg-none p-2" style="background:#fffbeb;min-height:80px"></div>
+                            <div id="adv-mobile-owner" class="d-lg-none p-2 adv-bg-owner-soft adv-mobile-list"></div>
                         </div>
                     </div>
 
                     <!-- ---- BẢNG CÔNG NHÂN ---- -->
                     <div class="col-12 col-xl-6">
-                        <div class="rounded-3 overflow-hidden border" style="border-color:#bfdbfe!important">
+                        <div class="rounded-3 overflow-hidden border adv-panel-worker">
                             <!-- Header Công nhân -->
-                            <div class="d-flex align-items-center justify-content-between px-3 py-2"
-                                style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);border-bottom:1px solid #93c5fd">
+                            <div class="d-flex align-items-center justify-content-between px-3 py-2 adv-panel-header-worker">
                                 <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-people-fill" style="color:#1d4ed8;font-size:1.1rem"></i>
-                                    <span class="fw-bold" style="color:#1e3a8a;font-size:.95rem">Ứng Tiền — Công Nhân</span>
-                                    <span id="adv-count-worker" class="badge rounded-pill" style="background:#1d4ed8;color:#fff;font-size:.7rem">0 phiếu</span>
+                                    <i class="bi bi-people-fill adv-text-worker adv-fs-110"></i>
+                                    <span class="fw-bold adv-text-worker-dark adv-fs-095">Ứng Tiền — Công Nhân</span>
+                                    <span id="adv-count-worker" class="badge rounded-pill adv-count-badge-worker">0 phiếu</span>
                                 </div>
                                 <div class="text-end">
-                                    <div class="text-muted small" style="font-size:.7rem;color:#2563eb!important">Tổng cộng</div>
-                                    <div id="adv-card-total-worker" class="fw-bold text-danger" style="font-size:1.1rem">0 VNĐ</div>
+                                    <div class="text-muted small adv-total-label-worker">Tổng cộng</div>
+                                    <div id="adv-card-total-worker" class="fw-bold text-danger adv-fs-110">0 VNĐ</div>
                                 </div>
                             </div>
                             <!-- Table Công nhân (Desktop) -->
                             <div class="table-responsive d-none d-lg-block">
-                                <table class="table table-hover align-middle mb-0" style="font-size:.88rem">
+                                <table class="table table-hover align-middle mb-0 adv-table">
                                     <thead>
-                                        <tr style="background:#eff6ff">
-                                            <th style="width:36px" class="text-center text-muted">#</th>
-                                            <th style="color:#1e3a8a">Họ tên</th>
-                                            <th style="color:#1e3a8a">Ngày ứng</th>
-                                            <th class="text-end" style="color:#1e3a8a">Số tiền</th>
-                                            <th style="color:#1e3a8a">Ghi chú</th>
-                                            <th style="width:72px"></th>
+                                        <tr class="adv-bg-worker-soft">
+                                            <th class="text-center text-muted adv-col-w36">#</th>
+                                            <th class="adv-text-worker-dark">Họ tên</th>
+                                            <th class="adv-text-worker-dark">Ngày ứng</th>
+                                            <th class="text-end adv-text-worker-dark">Số tiền</th>
+                                            <th class="adv-text-worker-dark">Ghi chú</th>
+                                            <th class="adv-col-w72"></th>
                                         </tr>
                                     </thead>
                                     <tbody id="adv-tbody-worker">
@@ -234,7 +227,7 @@
                                 </table>
                             </div>
                             <!-- Mobile Công nhân -->
-                            <div id="adv-mobile-worker" class="d-lg-none p-2" style="background:#eff6ff;min-height:80px"></div>
+                            <div id="adv-mobile-worker" class="d-lg-none p-2 adv-bg-worker-soft adv-mobile-list"></div>
                         </div>
                     </div>
 
@@ -277,8 +270,7 @@
                                 <input id="adv-amount-field" type="number" class="form-control form-control-sm"
                                     placeholder="VD: 500000" required min="1000" />
                                 <div class="invalid-feedback">Số tiền không hợp lệ</div>
-                                <div id="adv-amount-words" class="form-text text-primary mt-1"
-                                    style="font-size: 0.8rem; font-style: italic;"></div>
+                                <div id="adv-amount-words" class="form-text text-primary mt-1 adv-amount-hint"></div>
                             </div>
                             <div class="col-12">
                                 <label class="form-label fw-semibold small">Ghi chú</label>

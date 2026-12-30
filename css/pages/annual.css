@@ -1,0 +1,139 @@
+/* ================================================================
+   ANNUAL PAGE (annual.html)
+   ================================================================ */
+
+/* ----------------------------------------------------------------
+   Moved verbatim from the former <style> block in annual.html
+   ---------------------------------------------------------------- */
+/* ===== Dropdown Xuất bảng công ===== */
+#sec-annual .ann-table-card { overflow: visible !important; }
+#sec-annual .ann-table-card .card-header { position: relative; z-index: 5; }
+.ann-export-btn {
+    border-radius: 8px; font-weight: 600; font-size: .8rem;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, .25); transition: transform .15s, box-shadow .15s;
+}
+.ann-export-btn:hover, .ann-export-btn.show {
+    transform: translateY(-1px); box-shadow: 0 5px 14px rgba(37, 99, 235, .35);
+    background: linear-gradient(135deg, #0284c7, #1d4ed8);
+}
+.ann-export-btn:disabled { opacity: .75; transform: none; }
+.ann-export-menu {
+    min-width: 250px; border-radius: 12px !important;
+    animation: annDropIn .16s ease-out;
+}
+@keyframes annDropIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.ann-export-menu .dropdown-header {
+    font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; padding: .3rem .6rem .45rem;
+}
+.ann-export-item {
+    display: flex; align-items: center; gap: .7rem; border-radius: 9px;
+    padding: .5rem .6rem; transition: background .15s;
+}
+.ann-export-item:hover { background: #f1f5f9; }
+.ann-export-item .ann-export-icon {
+    width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
+}
+.ann-export-icon.excel { background: rgba(16, 185, 129, .14); color: #059669; }
+.ann-export-icon.pdf { background: rgba(239, 68, 68, .13); color: #dc2626; }
+.ann-export-item .ann-export-title { font-size: .84rem; font-weight: 600; color: #0f172a; line-height: 1.2; }
+.ann-export-item .ann-export-desc { font-size: .72rem; color: #64748b; }
+
+/* ----------------------------------------------------------------
+   Former inline styles: page header
+   ---------------------------------------------------------------- */
+/* .form-control.ann-year-input beats Bootstrap .form-control { width: 100% } */
+.form-control.ann-year-input {
+    width: 100px;
+}
+
+/* ----------------------------------------------------------------
+   Former inline styles: summary cards
+   ---------------------------------------------------------------- */
+/* .card.ann-summary-card beats style.css .card { border-radius: var(--radius) !important } */
+.card.ann-summary-card {
+    border-radius: 16px !important;
+}
+
+.ann-title-sky {
+    color: #0284c7;
+}
+
+.ann-title-primary-dark {
+    color: var(--primary-dark);
+}
+
+.ann-title-danger {
+    color: var(--danger);
+}
+
+/* Overview stat rows */
+.ann-stat-row-sky {
+    background: #f0f9ff;
+    border: 1px solid rgba(2, 132, 199, 0.12);
+}
+
+.ann-stat-row-slate {
+    background: #f8fafc;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.ann-stat-row-green {
+    background: #ecfdf5;
+    border: 1px solid rgba(16, 185, 129, 0.15);
+}
+
+.ann-stat-label {
+    font-size: .92rem;
+}
+
+.ann-stat-hint {
+    font-size: .75rem;
+}
+
+.ann-stat-value-lg {
+    font-size: 1.15rem;
+}
+
+.ann-stat-value-md {
+    font-size: 1.05rem;
+}
+
+.ann-stat-value-sm {
+    font-size: 1rem;
+}
+
+.ann-stat-unit {
+    font-size: .75rem;
+    opacity: .7;
+}
+
+/* ----------------------------------------------------------------
+   Former inline styles: annual table
+   ---------------------------------------------------------------- */
+/* .table.ann-table-compact beats style.css .table { font-size: .875rem } */
+.table.ann-table-compact {
+    font-size: .78rem;
+}
+
+.ann-thead-nowrap {
+    white-space: nowrap;
+}
+
+.ann-col-stt {
+    width: 30px;
+    min-width: 30px;
+}
+
+.ann-col-name {
+    min-width: 130px;
+}
+
+.ann-col-month {
+    min-width: 40px;
+}
+
+.ann-col-total {
+    min-width: 50px;
+}

@@ -1,0 +1,137 @@
+/* ================================================================
+   INDEX (HOME) PAGE STYLES
+   Moved from inline style="" attributes of index.html
+   ================================================================ */
+
+/* ─── Color helpers ─── */
+.home-color-primary {
+    color: var(--primary);
+}
+
+.home-color-heading {
+    color: var(--text-primary);
+}
+
+.home-color-secondary {
+    color: var(--text-secondary);
+}
+
+.home-color-muted {
+    color: var(--text-muted);
+}
+
+/* ─── Section surfaces & borders ─── */
+.home-bg-card {
+    background: var(--bg-card);
+}
+
+.home-border-top {
+    border-top: 1px solid var(--border-color);
+}
+
+.home-border-bottom {
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* ─── Navbar brand ─── */
+.home-nav-logo-vid {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: 8px;
+    filter: drop-shadow(0 4px 10px rgba(232, 160, 32, .45));
+}
+
+.home-nav-brand-name {
+    font-family: 'Cinzel', serif;
+    letter-spacing: .08em;
+    color: var(--primary);
+}
+
+.home-nav-brand-sub {
+    font-size: .6rem;
+    font-weight: 700;
+    letter-spacing: .15em;
+    color: var(--text-muted);
+}
+
+/* ─── Visualizer ─── */
+.home-visualizer-lead {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Initial images (JS overwrites background-image inline when switching projects) */
+.home-showcase-render-bg {
+    background-image: url('../../img/project_villa.png');
+}
+
+.home-showcase-sketch-bg {
+    background-image: url('../../img/sketch_villa.png');
+}
+
+.home-compare-icon {
+    color: #000;
+    font-size: .8rem;
+}
+
+.home-categories-title {
+    color: var(--text-secondary);
+    letter-spacing: .12em;
+}
+
+/* ─── Services ─── */
+.home-services-lead {
+    color: var(--text-secondary);
+    max-width: 540px;
+    margin: 0 auto;
+}
+
+/* ─── Catalog ─── */
+/* Beats Bootstrap .border (border-color ... !important) like the inline !important did */
+.btn-group.home-filter-group {
+    border-color: var(--border-color) !important;
+}
+
+/* ─── AI Lab CTA ─── */
+/* .badge sets color: var(--bs-badge-color) — compound selector keeps the inline outcome */
+.badge.home-lab-badge {
+    background: var(--primary);
+    color: #050508;
+    letter-spacing: .06em;
+}
+
+.home-lab-desc {
+    color: var(--text-secondary);
+    margin-bottom: 0;
+}
+
+/* ─── Contact ─── */
+.home-contact-lead {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+/* ─── Footer ─── */
+.home-footer-logo-vid {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.home-footer-brand-name {
+    font-family: 'Cinzel', serif;
+    color: var(--primary);
+}
+
+.home-footer-heading {
+    letter-spacing: .12em;
+    color: var(--primary);
+}
+
+.home-footer-divider {
+    opacity: .08;
+    border-color: var(--primary);
+}

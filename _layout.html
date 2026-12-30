@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
     <!-- Luxury Custom CSS -->
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/pages/layout.css" />
 </head>
 
 <body>
@@ -74,8 +75,7 @@
 
         <!-- TOP BAR (mobile only) -->
         <div class="d-md-none tc-topbar d-flex align-items-center gap-2 px-3 py-2">
-            <button id="btn-toggle-sidebar" class="btn btn-sm border-0 d-flex align-items-center p-1"
-                style="background:rgba(255,255,255,.15);border-radius:8px">
+            <button id="btn-toggle-sidebar" class="btn btn-sm border-0 d-flex align-items-center p-1">
                 <i class="bi bi-list text-white fs-5"></i>
             </button>
             <i class="bi bi-calendar2-check-fill text-warning"></i>
@@ -116,7 +116,7 @@
                     <div class="stat-card-lux green">
                         <div class="stat-icon-lux green"><i class="bi bi-person-check-fill"></i></div>
                         <div>
-                            <div class="stat-value-lux" id="wk-stat-active" style="color:#12b76a">0</div>
+                            <div class="stat-value-lux lay-stat-green" id="wk-stat-active">0</div>
                             <div class="stat-label-lux">Đang làm việc</div>
                         </div>
                     </div>
@@ -125,7 +125,7 @@
                     <div class="stat-card-lux purple">
                         <div class="stat-icon-lux purple"><i class="bi bi-diagram-3-fill"></i></div>
                         <div>
-                            <div class="stat-value-lux" id="wk-stat-depts" style="color:#7c3aed">0</div>
+                            <div class="stat-value-lux lay-stat-purple" id="wk-stat-depts">0</div>
                             <div class="stat-label-lux">Phòng ban</div>
                         </div>
                     </div>
@@ -139,7 +139,7 @@
                     <span class="fw-bold text-primary d-flex align-items-center gap-2">
                         <i class="bi bi-table"></i> Danh sách
                     </span>
-                    <div class="input-group input-group-sm" style="max-width:230px">
+                    <div class="input-group input-group-sm lay-search-group">
                         <span class="input-group-text bg-white border-end-0">
                             <i class="bi bi-search text-muted"></i>
                         </span>
@@ -151,14 +151,14 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th style="width:44px">#</th>
+                                <th class="lay-col-w44">#</th>
                                 <th>Mã công nhân</th>
                                 <th>Họ Tên</th>
                                 <th class="d-none d-md-table-cell">Ngày Sinh</th>
                                 <th class="d-none d-md-table-cell">Phòng Ban</th>
                                 <th class="d-none d-lg-table-cell">Chức Vụ</th>
                                 <th class="d-none d-md-table-cell">Trạng Thái</th>
-                                <th style="width:80px" class="text-center">Thao tác</th>
+                                <th class="text-center lay-col-w80">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody id="wk-tbody">
@@ -188,7 +188,7 @@
                 <div class="card-body py-2 px-4 d-flex align-items-center flex-wrap gap-3">
                     <div class="d-flex align-items-center gap-2">
                         <label class="fw-semibold small text-muted mb-0">Tháng</label>
-                        <select id="att-month" class="form-select form-select-sm" style="width:auto">
+                        <select id="att-month" class="form-select form-select-sm lay-w-auto">
                             <option value="1">Tháng 1</option>
                             <option value="2">Tháng 2</option>
                             <option value="3">Tháng 3</option>
@@ -205,21 +205,17 @@
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <label class="fw-semibold small text-muted mb-0">Năm</label>
-                        <input id="att-year" type="number" class="form-control form-control-sm" style="width:90px"
+                        <input id="att-year" type="number" class="form-control form-control-sm lay-year-input"
                             min="2020" max="2099" />
                     </div>
                     <div class="d-flex gap-2 flex-wrap ms-auto align-items-center">
-                        <span class="badge px-3 py-2"
-                            style="background:rgba(18,183,106,.12);color:#065f46;font-size:.78rem;border-radius:20px">1
+                        <span class="badge px-3 py-2 lay-legend lay-legend-full">1
                             – Cả ngày</span>
-                        <span class="badge px-3 py-2"
-                            style="background:rgba(124,58,237,.1);color:#5b21b6;font-size:.78rem;border-radius:20px">0.5
+                        <span class="badge px-3 py-2 lay-legend lay-legend-half">0.5
                             – Nửa ngày</span>
-                        <span class="badge px-3 py-2"
-                            style="background:rgba(240,68,56,.1);color:#991b1b;font-size:.78rem;border-radius:20px">—
+                        <span class="badge px-3 py-2 lay-legend lay-legend-off">—
                             Nghỉ</span>
-                        <span class="badge px-3 py-2"
-                            style="background:#f1f5f9;color:#6b7280;font-size:.78rem;border-radius:20px">trống – Chưa
+                        <span class="badge px-3 py-2 lay-legend lay-legend-empty">trống – Chưa
                             chấm</span>
                     </div>
                 </div>
@@ -269,7 +265,7 @@
                 </div>
                 <div class="d-flex align-items-center gap-2" data-aos="fade-left">
                     <label class="fw-semibold small text-muted mb-0">Năm</label>
-                    <input id="ann-year" type="number" class="form-control form-control-sm" style="width:95px"
+                    <input id="ann-year" type="number" class="form-control form-control-sm lay-year-input-lg"
                         min="2020" max="2099" />
                 </div>
             </div>
@@ -278,9 +274,9 @@
             <div class="row g-3 mb-4">
                 <!-- Top 3 -->
                 <div class="col-12 col-xl-6" data-aos="fade-up" data-aos-delay="0">
-                    <div class="card border-0 shadow-sm h-100" style="border-radius:16px!important">
+                    <div class="card border-0 shadow-sm h-100 lay-card-rounded">
                         <div class="card-body p-4">
-                            <h5 class="fw-bold mb-3" style="color:var(--primary-dark)"><i
+                            <h5 class="fw-bold mb-3 lay-top3-title"><i
                                     class="bi bi-trophy-fill text-warning me-2"></i>Top 3 Chuyên Cần</h5>
                             <div id="ann-top3-list" class="d-flex flex-column gap-2">
                                 <div class="text-muted small">Đang tải...</div>
@@ -291,8 +287,7 @@
 
                 <!-- Yearly Stats Summary -->
                 <div class="col-12 col-xl-6" data-aos="fade-up" data-aos-delay="60">
-                    <div class="card border-0 shadow-sm h-100"
-                        style="border-radius:16px!important; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white;">
+                    <div class="card border-0 shadow-sm h-100 lay-card-rounded lay-card-summary">
                         <div class="card-body p-4 d-flex flex-column justify-content-center">
                             <h5 class="fw-bold mb-4 opacity-75"><i class="bi bi-bar-chart-line-fill me-2"></i>Tổng Quan
                                 Năm <span id="ann-summary-year"></span></h5>
@@ -319,10 +314,10 @@
                             <i class="bi bi-table me-1"></i>Chi tiết 12 tháng
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-sm table-bordered align-middle mb-0" style="font-size:.78rem">
+                            <table class="table table-sm table-bordered align-middle mb-0 lay-table-xs">
                                 <thead>
                                     <tr>
-                                        <th style="width:30px">#</th>
+                                        <th class="lay-col-w30">#</th>
                                         <th>Công Nhân</th>
                                         <th class="text-center">Th.1</th>
                                         <th class="text-center">Th.2</th>
@@ -378,7 +373,7 @@
                     <span class="fw-bold text-primary d-flex align-items-center gap-2">
                         <i class="bi bi-table"></i> Danh sách ứng tiền
                     </span>
-                    <div class="input-group input-group-sm" style="max-width:230px">
+                    <div class="input-group input-group-sm lay-search-group">
                         <span class="input-group-text bg-white border-end-0">
                             <i class="bi bi-search text-muted"></i>
                         </span>
@@ -390,12 +385,12 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th style="width:50px" class="text-center">#</th>
+                                <th class="text-center lay-col-w50">#</th>
                                 <th>Nhân viên</th>
                                 <th>Ngày ứng</th>
                                 <th class="text-end">Số tiền (VNĐ)</th>
                                 <th>Ghi chú</th>
-                                <th style="width:80px"></th>
+                                <th class="lay-col-w80"></th>
                             </tr>
                         </thead>
                         <tbody id="adv-tbody">

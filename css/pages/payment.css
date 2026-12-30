@@ -1,0 +1,437 @@
+/* ── Month chips ── */
+.month-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+}
+
+.month-chip {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 38px;
+    padding: .25rem .45rem .2rem;
+    border-radius: 8px;
+    font-size: .74rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1.5px solid #e2e8f0;
+    user-select: none;
+    transition: all .15s;
+    line-height: 1.2;
+}
+
+.month-chip:hover {
+    border-color: #94a3b8;
+    background: #e2e8f0;
+}
+
+.month-chip .chip-days {
+    font-size: .62rem;
+    font-weight: 700;
+    margin-top: 2px;
+    opacity: .75;
+    line-height: 1;
+}
+
+#modal-chips-p1 .month-chip.active {
+    background: #059669;
+    color: #fff;
+    border-color: transparent;
+}
+
+#modal-chips-p2 .month-chip.active {
+    background: #3b82f6;
+    color: #fff;
+    border-color: transparent;
+}
+
+.month-chip.active .chip-days {
+    opacity: .9;
+}
+
+.month-chip:not(.active) .chip-days {
+    color: #94a3b8;
+}
+
+/* ── Period rows ── */
+.period-row {
+    border-radius: 12px;
+    padding: .65rem 1rem;
+}
+
+.period-row.p1 {
+    background: rgba(5, 150, 105, .06);
+    border: 1.5px solid rgba(5, 150, 105, .25);
+}
+
+.period-row.p2 {
+    background: rgba(59, 130, 246, .06);
+    border: 1.5px solid rgba(59, 130, 246, .25);
+}
+
+/* ── Inline result ── */
+.period-result {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .82rem;
+    white-space: nowrap;
+}
+
+.period-result .res-money {
+    font-weight: 700;
+    font-size: .95rem;
+}
+
+/* ── Payslip (phiếu lương) design ── */
+#slip-print-area {
+    display: none;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.slip-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, .12);
+    position: relative;
+}
+
+/* Watermark */
+.slip-wrap::after {
+    content: '03.TANG';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-35deg);
+    font-size: 4rem;
+    font-weight: 900;
+    letter-spacing: .15em;
+    color: rgba(5, 150, 105, .07);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 10;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.slip-header {
+    background: linear-gradient(135deg, #047857 0%, #0891b2 100%);
+    color: #fff;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.slip-header .slip-title h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.slip-header .slip-title p {
+    margin: 0;
+    font-size: .78rem;
+    opacity: .8;
+}
+
+.slip-worker {
+    padding: 1rem 1.5rem .5rem;
+}
+
+.slip-worker-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.slip-worker-meta {
+    font-size: .78rem;
+    color: #64748b;
+}
+
+.slip-period {
+    margin: .5rem 1.5rem;
+    border-radius: 10px;
+    padding: .7rem 1rem;
+}
+
+.slip-period.p1 {
+    background: rgba(5, 150, 105, .07);
+    border: 1.5px solid rgba(5, 150, 105, .3);
+}
+
+.slip-period.p2 {
+    background: rgba(59, 130, 246, .07);
+    border: 1.5px solid rgba(59, 130, 246, .3);
+}
+
+.slip-period-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .82rem;
+    font-weight: 700;
+    margin-bottom: .5rem;
+}
+
+.slip-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+}
+
+.slip-chip {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 36px;
+    padding: .2rem .4rem;
+    border-radius: 6px;
+    font-size: .7rem;
+    font-weight: 700;
+    line-height: 1.2;
+    border: 2px solid transparent;
+}
+
+.slip-chip.active.p1 {
+    color: #047857;
+    border-color: #059669;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.slip-chip.active.p2 {
+    color: #1d4ed8;
+    border-color: #3b82f6;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.slip-chip.inactive {
+    color: #cbd5e1;
+    border: 1.5px dashed #e2e8f0;
+    font-weight: 500;
+}
+
+.slip-chip .sc-days {
+    font-size: .6rem;
+    opacity: .85;
+}
+
+.slip-summary {
+    padding: .75rem 1.5rem 1rem;
+    font-size: .88rem;
+}
+
+.slip-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .35rem 0;
+}
+
+.slip-row.total-row {
+    border-top: 2px solid #e2e8f0;
+    margin-top: .25rem;
+    padding-top: .5rem;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.slip-words {
+    font-size: .72rem;
+    color: #64748b;
+    font-style: italic;
+    text-align: right;
+    margin-top: .15rem;
+}
+
+.slip-sign {
+    display: flex;
+    gap: 2rem;
+    padding: .75rem 1.5rem 1.25rem;
+    border-top: 1px solid #f1f5f9;
+    font-size: .78rem;
+    color: #94a3b8;
+}
+
+.slip-sign-box {
+    flex: 1;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+}
+
+.slip-sign-label {
+    font-size: .72rem;
+    color: #94a3b8;
+    margin-bottom: .5rem;
+}
+
+.slip-sign-space {
+    flex: 1;
+    min-height: 3rem;
+    border-bottom: 1px dashed #cbd5e1;
+    margin-bottom: .4rem;
+}
+
+.slip-sign-name {
+    font-size: .82rem;
+    font-weight: 700;
+    color: #0f172a;
+    min-height: 1.1rem;
+}
+
+/* ── Print ── */
+@media print {
+
+    /* Normal page print (not slip) */
+    body:not(.printing-slip) #sidebar,
+    body:not(.printing-slip) #sidebar-overlay,
+    body:not(.printing-slip) .no-print {
+        display: none !important;
+    }
+
+    body:not(.printing-slip) #main-content {
+        margin-left: 0 !important;
+        padding: .5rem !important;
+    }
+
+    /* Slip print: hide everything except slip */
+    body.printing-slip #sidebar,
+    body.printing-slip #sidebar-overlay,
+    body.printing-slip #main-content,
+    body.printing-slip .modal,
+    body.printing-slip #toast-container {
+        display: none !important;
+    }
+
+    body.printing-slip #slip-print-area {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        z-index: 9999;
+        padding: 1.5rem;
+    }
+
+    body.printing-slip .slip-wrap {
+        box-shadow: none;
+    }
+}
+
+
+/* ================================================================
+   Former inline styles (payment.html)
+   ================================================================ */
+
+/* ── Shared period colors ── */
+.pay-text-p1,
+.table thead th.pay-text-p1 {
+    color: #059669;
+}
+
+.pay-text-p2 {
+    color: #3b82f6;
+}
+
+/* ── Header / toolbar ── */
+.form-control.pay-year-input {
+    width: 90px;
+}
+
+/* ── Search box ── */
+.pay-search-box {
+    max-width: 250px;
+}
+
+.pay-search-icon {
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: .85rem;
+}
+
+/* ── Results table ── */
+.pay-col-w40 {
+    width: 40px;
+}
+
+.pay-col-w80 {
+    width: 80px;
+}
+
+.badge.pay-badge-p1 {
+    background: #dcfce7;
+    color: #065f46;
+}
+
+.badge.pay-badge-p2 {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+/* ── Salary modal ── */
+.pay-period-title {
+    font-size: .8rem;
+}
+
+.pay-rate-group {
+    max-width: 190px;
+}
+
+.input-group-sm > .input-group-text.pay-rate-label {
+    font-size: .72rem;
+}
+
+.pay-totals {
+    font-size: .88rem;
+}
+
+.pay-net-words {
+    font-size: .75rem;
+}
+
+/* ── Confirm modal ── */
+.pay-confirm-content {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.pay-confirm-icon {
+    font-size: 2.5rem;
+    line-height: 1;
+    margin-bottom: .75rem;
+}
+
+/* ── Payslip header ── */
+.pay-slip-icon-box {
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, .2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pay-slip-icon {
+    font-size: 1.3rem;
+    color: #fff;
+}
+
+.pay-slip-meta {
+    text-align: right;
+    font-size: .78rem;
+    opacity: .85;
+}
+
+.pay-slip-brand {
+    opacity: .7;
+}

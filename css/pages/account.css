@@ -1,0 +1,73 @@
+/* ================================================================
+   ACCOUNT PAGE (account.html)
+   Styles moved from inline style="" attributes
+   ================================================================ */
+
+/* ----------------------------------------------------------------
+   STAT CARDS
+   ---------------------------------------------------------------- */
+/* Raised specificity to beat .stat-value-lux { color } in style.css */
+.stat-value-lux.acc-stat-value-green {
+    color: #12b76a;
+}
+
+/* ----------------------------------------------------------------
+   TABLE CARD: SEARCH BOX
+   ---------------------------------------------------------------- */
+.search-box-ux.acc-search-box {
+    max-width: 300px;
+}
+
+/* ----------------------------------------------------------------
+   DESKTOP TABLE: COLUMN WIDTHS
+   ---------------------------------------------------------------- */
+.table th.acc-col-w44 {
+    width: 44px;
+}
+
+.table th.acc-col-w140 {
+    width: 140px;
+}
+
+.table th.acc-col-w100 {
+    width: 100px;
+}
+
+/* ----------------------------------------------------------------
+   MOBILE LIST
+   ---------------------------------------------------------------- */
+#acc-mobile-list.acc-mobile-list {
+    background-color: #f8fafb;
+    min-height: 200px;
+}
+
+/* ----------------------------------------------------------------
+   MODAL: FACE ID REGISTER
+   ---------------------------------------------------------------- */
+/* Note: border-radius is still overridden by .modal-content
+   { border-radius: ... !important } in style.css (same as before) */
+.modal-content.acc-face-modal-content {
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.acc-face-modal-icon {
+    font-size: 3rem;
+    color: #10b981;
+    line-height: 1;
+}
+
+.face-modal-cam.acc-face-cam {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden;
+}
+
+.acc-face-cam video.acc-face-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+}

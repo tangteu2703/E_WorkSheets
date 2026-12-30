@@ -15,42 +15,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
     <!-- Luxury Custom CSS -->
     <link rel="stylesheet" href="css/style.css" />
-    <style>
-        /* ===== Dropdown Xuất bảng công ===== */
-        #sec-annual .ann-table-card { overflow: visible !important; }
-        #sec-annual .ann-table-card .card-header { position: relative; z-index: 5; }
-        .ann-export-btn {
-            border-radius: 8px; font-weight: 600; font-size: .8rem;
-            background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none;
-            box-shadow: 0 3px 10px rgba(37, 99, 235, .25); transition: transform .15s, box-shadow .15s;
-        }
-        .ann-export-btn:hover, .ann-export-btn.show {
-            transform: translateY(-1px); box-shadow: 0 5px 14px rgba(37, 99, 235, .35);
-            background: linear-gradient(135deg, #0284c7, #1d4ed8);
-        }
-        .ann-export-btn:disabled { opacity: .75; transform: none; }
-        .ann-export-menu {
-            min-width: 250px; border-radius: 12px !important;
-            animation: annDropIn .16s ease-out;
-        }
-        @keyframes annDropIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-        .ann-export-menu .dropdown-header {
-            font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; padding: .3rem .6rem .45rem;
-        }
-        .ann-export-item {
-            display: flex; align-items: center; gap: .7rem; border-radius: 9px;
-            padding: .5rem .6rem; transition: background .15s;
-        }
-        .ann-export-item:hover { background: #f1f5f9; }
-        .ann-export-item .ann-export-icon {
-            width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
-            display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
-        }
-        .ann-export-icon.excel { background: rgba(16, 185, 129, .14); color: #059669; }
-        .ann-export-icon.pdf { background: rgba(239, 68, 68, .13); color: #dc2626; }
-        .ann-export-item .ann-export-title { font-size: .84rem; font-weight: 600; color: #0f172a; line-height: 1.2; }
-        .ann-export-item .ann-export-desc { font-size: .72rem; color: #64748b; }
-    </style>
+    <link rel="stylesheet" href="css/pages/annual.css" />
 </head>
 
 <body>
@@ -62,8 +27,7 @@
 
         <!-- Brand -->
         <div class="sidebar-brand">
-            <video src="img/logo_03tang.mp4" autoplay loop muted playsinline style="width:32px;height:32px;object-fit:contain;border-radius:8px;flex-shrink:0;
-                       filter:drop-shadow(0 3px 8px rgba(245,158,11,.5))">
+            <video src="img/logo_03tang.mp4" autoplay loop muted playsinline>
             </video>
             <span class="sidebar-brand-text">PHẦN MỀM<br>TÍNH CÔNG</span>
             <button id="btn-collapse-sidebar" title="Thu gọn">
@@ -104,11 +68,7 @@
         <!-- Footer -->
         <div class="sidebar-footer">
 
-            <button onclick="authLogout()" title="Đăng xuất" style="width:100%;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);
-                       color:#fca5a5;border-radius:8px;padding:.45rem .5rem;
-                       font-size:.78rem;font-weight:600;cursor:pointer;
-                       display:flex;align-items:center;justify-content:center;gap:.4rem;
-                       transition:background .2s">
+            <button class="sidebar-logout-btn" onclick="authLogout()" title="Đăng xuất">
                 <i class="bi bi-box-arrow-left"></i>
                 <span class="nav-label">Đăng xuất</span>
             </button>
@@ -125,8 +85,7 @@
 
         <!-- TOP BAR (mobile only) -->
         <div class="d-md-none tc-topbar d-flex align-items-center gap-2 px-3 py-2">
-            <button id="btn-toggle-sidebar" class="btn btn-sm border-0 d-flex align-items-center p-1"
-                style="background:rgba(255,255,255,.15);border-radius:8px">
+            <button id="btn-toggle-sidebar" class="btn btn-sm border-0 d-flex align-items-center p-1">
                 <i class="bi bi-list text-white fs-5"></i>
             </button>
             <i class="bi bi-calendar2-check-fill text-warning"></i>
@@ -148,8 +107,8 @@
                 </div>
                 <div class="d-flex align-items-center gap-2 ms-auto flex-shrink-0" data-aos="fade-left">
                     <label class="fw-semibold small text-muted mb-0">Năm</label>
-                    <input id="ann-year" type="number" class="form-control form-control-sm"
-                        style="width: 100px;" min="2020" max="2099" />
+                    <input id="ann-year" type="number" class="form-control form-control-sm ann-year-input"
+                        min="2020" max="2099" />
                 </div>
             </div>
 
@@ -157,50 +116,47 @@
             <div class="row g-3 mb-4">
                 <!-- Card 1: Tổng quan toàn đội -->
                 <div class="col-12 col-lg-4" data-aos="fade-up" data-aos-delay="0">
-                    <div class="card border-0 shadow-sm h-100" style="border-radius:16px!important">
+                    <div class="card border-0 shadow-sm h-100 ann-summary-card">
                         <div class="card-body p-4 d-flex flex-column">
-                            <h5 class="fw-bold mb-3" style="color:#0284c7">
+                            <h5 class="fw-bold mb-3 ann-title-sky">
                                 <i class="bi bi-pie-chart-fill text-info me-2"></i>Tổng Quan Năm (<span id="ann-overview-year"></span>)
                             </h5>
                             <div class="d-flex flex-column gap-2 flex-grow-1 justify-content-between">
-                                <div class="d-flex align-items-center justify-content-between p-2 rounded"
-                                    style="background:#f0f9ff; border: 1px solid rgba(2,132,199,0.12)">
+                                <div class="d-flex align-items-center justify-content-between p-2 rounded ann-stat-row-sky">
                                     <div class="d-flex align-items-center gap-3">
                                         <span class="fs-4">📊</span>
                                         <div>
-                                            <div class="fw-bold text-dark" style="font-size:.92rem">Tổng ngày công</div>
-                                            <div class="text-muted" style="font-size:.75rem">Toàn bộ công nhân</div>
+                                            <div class="fw-bold text-dark ann-stat-label">Tổng ngày công</div>
+                                            <div class="text-muted ann-stat-hint">Toàn bộ công nhân</div>
                                         </div>
                                     </div>
-                                    <div class="fw-bold text-primary" style="font-size:1.15rem">
-                                        <span id="ann-stat-grand-total">0</span> <span class="fw-normal" style="font-size:.75rem;opacity:.7">công</span>
+                                    <div class="fw-bold text-primary ann-stat-value-lg">
+                                        <span id="ann-stat-grand-total">0</span> <span class="fw-normal ann-stat-unit">công</span>
                                     </div>
                                 </div>
 
-                                <div class="d-flex align-items-center justify-content-between p-2 rounded"
-                                    style="background:#f8fafc; border: 1px solid rgba(0,0,0,0.05)">
+                                <div class="d-flex align-items-center justify-content-between p-2 rounded ann-stat-row-slate">
                                     <div class="d-flex align-items-center gap-3">
                                         <span class="fs-4">⚡</span>
                                         <div>
-                                            <div class="fw-bold text-dark" style="font-size:.92rem">Trung bình / tháng</div>
-                                            <div class="text-muted" style="font-size:.75rem">Năng suất toàn đội</div>
+                                            <div class="fw-bold text-dark ann-stat-label">Trung bình / tháng</div>
+                                            <div class="text-muted ann-stat-hint">Năng suất toàn đội</div>
                                         </div>
                                     </div>
-                                    <div class="fw-bold text-dark" style="font-size:1.05rem">
-                                        <span id="ann-stat-avg-month">0</span> <span class="fw-normal" style="font-size:.75rem;opacity:.7">công/th</span>
+                                    <div class="fw-bold text-dark ann-stat-value-md">
+                                        <span id="ann-stat-avg-month">0</span> <span class="fw-normal ann-stat-unit">công/th</span>
                                     </div>
                                 </div>
 
-                                <div class="d-flex align-items-center justify-content-between p-2 rounded"
-                                    style="background:#ecfdf5; border: 1px solid rgba(16,185,129,0.15)">
+                                <div class="d-flex align-items-center justify-content-between p-2 rounded ann-stat-row-green">
                                     <div class="d-flex align-items-center gap-3">
                                         <span class="fs-4">🏆</span>
                                         <div>
-                                            <div class="fw-bold text-dark" style="font-size:.92rem">Tháng cao điểm</div>
-                                            <div class="text-muted" style="font-size:.75rem">Đạt công cao nhất</div>
+                                            <div class="fw-bold text-dark ann-stat-label">Tháng cao điểm</div>
+                                            <div class="text-muted ann-stat-hint">Đạt công cao nhất</div>
                                         </div>
                                     </div>
-                                    <div class="fw-bold text-success" style="font-size:1rem" id="ann-stat-peak-month">
+                                    <div class="fw-bold text-success ann-stat-value-sm" id="ann-stat-peak-month">
                                         —
                                     </div>
                                 </div>
@@ -211,9 +167,9 @@
 
                 <!-- Card 2: Top 3 Chuyên Cần -->
                 <div class="col-12 col-lg-4" data-aos="fade-up" data-aos-delay="60">
-                    <div class="card border-0 shadow-sm h-100" style="border-radius:16px!important">
+                    <div class="card border-0 shadow-sm h-100 ann-summary-card">
                         <div class="card-body p-4 d-flex flex-column">
-                            <h5 class="fw-bold mb-3" style="color:var(--primary-dark)">
+                            <h5 class="fw-bold mb-3 ann-title-primary-dark">
                                 <i class="bi bi-trophy-fill text-warning me-2"></i>Top 3 Chuyên Cần
                             </h5>
                             <div id="ann-top3-list" class="d-flex flex-column gap-2 flex-grow-1 justify-content-between">
@@ -225,9 +181,9 @@
 
                 <!-- Card 3: Top 3 Ứng Tiền -->
                 <div class="col-12 col-lg-4" data-aos="fade-up" data-aos-delay="120">
-                    <div class="card border-0 shadow-sm h-100" style="border-radius:16px!important;">
+                    <div class="card border-0 shadow-sm h-100 ann-summary-card">
                         <div class="card-body p-4 d-flex flex-column">
-                            <h5 class="fw-bold mb-3" style="color:var(--danger)">
+                            <h5 class="fw-bold mb-3 ann-title-danger">
                                 <i class="bi bi-cash-stack text-danger me-2"></i>Top 3 Ứng Tiền (<span id="ann-adv-year"></span>)
                             </h5>
                             <div id="ann-top3-adv-list" class="d-flex flex-column gap-2 flex-grow-1 justify-content-between">
@@ -278,24 +234,24 @@
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-sm table-bordered align-middle mb-0" style="font-size:.78rem">
-                                <thead style="white-space:nowrap;">
+                            <table class="table table-sm table-bordered align-middle mb-0 ann-table-compact">
+                                <thead class="ann-thead-nowrap">
                                     <tr>
-                                        <th style="width:30px;min-width:30px;" class="text-center">#</th>
-                                        <th style="min-width:130px;">Công Nhân</th>
-                                        <th class="text-center" style="min-width:40px;">Th.1</th>
-                                        <th class="text-center" style="min-width:40px;">Th.2</th>
-                                        <th class="text-center" style="min-width:40px;">Th.3</th>
-                                        <th class="text-center" style="min-width:40px;">Th.4</th>
-                                        <th class="text-center" style="min-width:40px;">Th.5</th>
-                                        <th class="text-center" style="min-width:40px;">Th.6</th>
-                                        <th class="text-center" style="min-width:40px;">Th.7</th>
-                                        <th class="text-center" style="min-width:40px;">Th.8</th>
-                                        <th class="text-center" style="min-width:40px;">Th.9</th>
-                                        <th class="text-center" style="min-width:40px;">Th.10</th>
-                                        <th class="text-center" style="min-width:40px;">Th.11</th>
-                                        <th class="text-center" style="min-width:40px;">Th.12</th>
-                                        <th class="text-center yc-total" style="min-width:50px;">Tổng</th>
+                                        <th class="text-center ann-col-stt">#</th>
+                                        <th class="ann-col-name">Công Nhân</th>
+                                        <th class="text-center ann-col-month">Th.1</th>
+                                        <th class="text-center ann-col-month">Th.2</th>
+                                        <th class="text-center ann-col-month">Th.3</th>
+                                        <th class="text-center ann-col-month">Th.4</th>
+                                        <th class="text-center ann-col-month">Th.5</th>
+                                        <th class="text-center ann-col-month">Th.6</th>
+                                        <th class="text-center ann-col-month">Th.7</th>
+                                        <th class="text-center ann-col-month">Th.8</th>
+                                        <th class="text-center ann-col-month">Th.9</th>
+                                        <th class="text-center ann-col-month">Th.10</th>
+                                        <th class="text-center ann-col-month">Th.11</th>
+                                        <th class="text-center ann-col-month">Th.12</th>
+                                        <th class="text-center yc-total ann-col-total">Tổng</th>
                                     </tr>
                                 </thead>
                                 <tbody id="ann-tbody">

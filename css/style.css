@@ -161,6 +161,40 @@ body {
     margin: 0 auto;
 }
 
+/* Brand logo (video) */
+.sidebar-brand video {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    border-radius: 8px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 8px rgba(245, 158, 11, .5));
+}
+
+/* Logout button (sidebar footer) */
+.sidebar-logout-btn {
+    width: 100%;
+    background: rgba(239, 68, 68, .12);
+    border: 1px solid rgba(239, 68, 68, .25);
+    color: #fca5a5;
+    border-radius: 8px;
+    padding: .45rem .5rem;
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    transition: background .2s, color .2s;
+}
+
+/* Mobile topbar: toggle sidebar button */
+#btn-toggle-sidebar {
+    background: rgba(255, 255, 255, .15);
+    border-radius: 8px;
+}
+
 /* Section label */
 .sidebar-section-label {
     font-size: .65rem;
