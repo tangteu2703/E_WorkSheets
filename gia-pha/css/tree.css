@@ -168,6 +168,60 @@ html.tree-fs-lock, html.tree-fs-lock body{overflow:hidden}
 .tf-check{color:var(--son);flex:0 0 14px;visibility:hidden}
 .tf-item.on .tf-check{visibility:visible}
 .tf-item.on .tf-n{background:var(--surface)}
+/* ---------- Thanh chọn góc nhìn: Bên nội | Bên ngoại · Xem từ … · Cây của tôi ---------- */
+.view-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.view-bar[hidden]{display:none}
+.vb-side{display:inline-flex;padding:3px;border-radius:12px;background:var(--chip);border:1px solid var(--line)}
+.vb-side-btn{
+  border:0;background:none;color:var(--ink);font:inherit;font-size:12.5px;font-weight:800;
+  padding:6px 13px;border-radius:9px;cursor:pointer;min-height:30px;white-space:nowrap;
+}
+.vb-side-btn:hover{background:var(--surface)}
+.vb-side-btn.on{background:var(--deep);color:#f2ead8;box-shadow:0 4px 10px rgba(19,50,44,.18)}
+.vb-side-btn.empty{opacity:.55}
+.vb-pick{position:relative;display:inline-flex;min-width:0}
+.vb-btn{max-width:min(360px, calc(100vw - 32px))}
+.vb-btn .tf-label b{font-weight:800}
+.vb-menu{width:min(360px, calc(100vw - 24px));padding:0;max-height:min(480px, 66vh);display:flex;flex-direction:column;overflow:hidden}
+.vb-menu[hidden]{display:none}
+.vb-search{padding:8px;border-bottom:1px solid var(--line)}
+.vb-search input{
+  width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:10px;padding:7px 11px;font-size:13px;min-height:34px;outline:none;
+}
+.vb-search input:focus{border-color:var(--gold)}
+.vb-list{overflow:auto;padding:4px 6px;flex:1 1 auto}
+.vb-item .photo{width:32px;height:32px;margin:0;flex:0 0 32px;border-width:2px}
+.vb-none{padding:14px;text-align:center;color:var(--muted);font-size:13px;font-weight:700}
+.vb-copy{border-top:1px solid var(--line);border-radius:0;flex:0 0 auto}
+.vb-home{background:var(--son);border-color:var(--son);color:#fff}
+.vb-home:hover{background:var(--deep);border-color:var(--deep)}
+.vb-me{font-size:12.5px;color:var(--muted);font-weight:600;margin-left:auto}
+.vb-me b{color:var(--ink)}
+@media (max-width:640px){ .vb-me{margin-left:0;flex-basis:100%} }
+
+/* Cha / mẹ của người đang làm gốc: bấm để lên một đời */
+.up-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 auto 6px;position:relative}
+.up-chips::after{content:"";display:block;position:absolute;left:50%;bottom:-6px;width:2px;height:6px;background:var(--connector)}
+.up-chip{
+  display:inline-flex;align-items:center;gap:8px;border:1.5px dashed var(--line);background:var(--surface);
+  color:var(--ink);border-radius:14px;padding:5px 12px 5px 8px;cursor:pointer;font:inherit;text-align:left;
+  transition:border-color .15s, transform .15s, box-shadow .15s;
+}
+.up-chip:hover{border-color:var(--gold);transform:translateY(-1px);box-shadow:0 6px 16px rgba(19,50,44,.12)}
+.up-chip.male{background:var(--male-bg)}
+.up-chip.female{background:var(--female-bg)}
+.up-chip .photo{width:30px;height:30px;margin:0;flex:0 0 30px;border-width:2px}
+.up-arrow{font-weight:900;color:var(--son);font-size:15px}
+.up-text{display:flex;flex-direction:column;line-height:1.2}
+.up-text b{font-size:13px}
+.up-text small{font-size:11px;color:var(--muted);font-weight:600}
+.up-chip.add{border-color:var(--son);color:var(--son)}
+
+/* Bảng chi tiết: lấy người này làm gốc */
+.detail-person .vr-btn{margin-top:8px;display:inline-flex;align-items:center;gap:6px}
+.detail-person .vr-on{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--son)}
+
 /* Lọc theo chi: người đứng đầu chi làm gốc, nhãn và đường nối theo màu chi */
 .tree-root.chi-view > .gen-center .gen-chip,
 .tree-root.chi-view > .stem .gen-chip{background:var(--chi)}

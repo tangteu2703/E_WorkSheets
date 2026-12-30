@@ -449,7 +449,7 @@ function drawPrintPoster(ctx, W, H, opts){
   printFont(ctx, 600, 4.9 * u);
   var rootNames = roots.length ? printCards(roots[0]).map(function(p){ return p.name; }).join(' · ') : '';
   ctx.fillText(rootNames + (rootNames ? ' — ' : '') + (opts.scope === 'all'
-    ? maxGen + ' đời · ' + branches.length + ' chi · ' + all.length + ' thành viên'
+    ? maxGen + ' đời · ' + branches.length + ' chi · ' + all.filter(function(p){ return p.inView; }).length + ' thành viên'
     : 'phần cây đang mở') + (GP.mode === 'demo' ? ' · dữ liệu mẫu' : ''), W / 2, 38.5 * u);
   printLine(ctx, W / 2 - 40 * u, 44.5 * u, W / 2 - 4.5 * u, 44.5 * u, PC.gold, 0.4 * u);
   printLine(ctx, W / 2 + 4.5 * u, 44.5 * u, W / 2 + 40 * u, 44.5 * u, PC.gold, 0.4 * u);

@@ -6,14 +6,15 @@
 
 /* ---------- Header: tiêu đề, số liệu + dãy ảnh thành viên ---------- */
 function renderHeader(){
-  var inlawCount = all.filter(function(p){ return p.inlaw && p.gen > 1; }).length;
+  var inView = all.filter(function(p){ return p.inView; });
+  var inlawCount = inView.filter(function(p){ return p.inlaw && p.gen > 1; }).length;
   document.getElementById('stats').innerHTML =
-    [[maxGen,'đời'],[branches.length,'chi'],[all.length,'thành viên'],[inlawCount,'dâu & rể']]
+    [[maxGen,'đời'],[branches.length,'chi'],[inView.length,'thành viên'],[inlawCount,'dâu & rể']]
     .map(function(x){ return '<div class="stat"><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('');
 
-  var shown = all.filter(function(p){ return !p.inlaw || p.gen === 1; })
+  var shown = inView.filter(function(p){ return !p.inlaw || p.gen === 1; })
     .sort(function(a, b){ return a.gen - b.gen; }).slice(0, 8);
-  var rest = all.length - shown.length;
+  var rest = inView.length - shown.length;
   document.getElementById('facepile').innerHTML = shown.map(function(p){
       return '<span class="photo' + (p.died ? ' deceased' : '') + '" title="' + esc(p.name) + '">' + avatar(p) + '</span>';
     }).join('') + (rest > 0 ? '<span class="more" title="Còn ' + rest + ' thành viên">+' + rest + '</span>' : '');
@@ -24,7 +25,9 @@ function renderHeader(){
   var sub = siteSettings.subtitle;
   if (!sub && roots.length) {
     var top = [roots[0]].concat(roots[0].spouseIds.map(function(id){ return people[id]; }));
-    sub = 'Con cháu cụ <b>' + top.map(function(p){ return esc(p.name); }).join(' · ') + '</b>';
+    sub = 'Con cháu ' + (roots[0].parentIds.length ? '' : 'cụ ') + '<b>' + top.map(function(p){ return esc(p.name); }).join(' · ') + '</b>';
+    var me = window.GPView ? GPView.me() : null, h = me ? GPView.home() : null;
+    if (me && h && h.id === roots[0].id) sub += ' — ' + (h.side === 'noi' ? 'bên nội' : 'bên ngoại') + ' của <b>' + esc(me.name) + '</b>';
   } else sub = esc(sub || '');
   document.querySelector('.profile-sub').innerHTML = sub;
 
@@ -114,6 +117,13 @@ document.querySelectorAll('[data-action="kinship"]').forEach(function(btn){
    hay ngày giỗ thì quay về cây và mở đúng người đó ---------- */
 document.addEventListener('click', function(e){
   if (suppressClick) return;
+  // Chọn người làm gốc: chip cha/mẹ trên cây, danh sách "Xem từ", nút trong bảng chi tiết
+  var vr = e.target.closest('[data-view-root]');
+  if (vr && !vr.closest('.gp-modal')) {
+    e.preventDefault();
+    GPView.go(vr.dataset.viewRoot, { scroll:!vr.closest('#treeView') });
+    return;
+  }
   var tg = e.target.closest('#treeCanvas [data-toggle]');
   if (tg) { toggleNode(tg.dataset.toggle); return; }
   var c = e.target.closest('[data-person]');
@@ -132,15 +142,19 @@ document.addEventListener('click', function(e){
   if ((inTree || fromOtherTab) && !isTreeFullscreen()) detailPanel.scrollIntoView({behavior:'smooth', block:'start'});
 });
 
-/* ---------- Vẽ lại toàn bộ sau khi tải / sửa dữ liệu ---------- */
-function refreshAll(fit){
+/* ---------- Vẽ lại toàn bộ sau khi tải / sửa dữ liệu / đổi gốc xem ---------- */
+function refreshAround(){
   renderHeader();
   renderCover();
   refreshTreeFilter();
-  renderTree(fit);
   refreshTimelineFilters();
   renderTimeline();
   renderGio();
+  if (window.GPView) GPView.renderBar();
+}
+function refreshAll(fit){
+  refreshAround();
+  renderTree(fit);
   if (selectedId) {
     if (people[selectedId]) { if (currentTab === 'tree') renderDetail(); }
     else { selectedId = null; detailPanel.hidden = true; }
@@ -164,8 +178,7 @@ GP.on(function(){
   if (firstLoad) {
     firstLoad = false;
     renderStatusBanner();
-    GPAdmin.applyRole();   // gọi refreshAll bên trong
-    renderTree(true);
+    GPAdmin.applyRole();   // gọi GPView.start() → mở cây từ cụ của người đăng nhập
     return;
   }
   refreshAll(false);

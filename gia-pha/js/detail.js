@@ -60,6 +60,12 @@ function bioHtml(p){
     ['Giới tính', p.sex === 'male' ? 'Nam' : 'Nữ'],
     ['Thứ tự', p.order && !p.inlaw ? 'Thứ ' + p.order + ' trong gia đình' : (p.inlaw ? 'Dâu / rể của dòng họ' : '—')]
   ];
+  // Quan hệ với người đang đăng nhập (tài khoản đã gắn với một người trong gia phả)
+  var me = window.GPView ? GPView.me() : null;
+  if (me && typeof relate === 'function') {
+    if (me.id === p.id) facts.unshift(['Quan hệ với bạn', 'Chính là bạn']);
+    else { var rl = relate(p.id, me.id); if (rl && rl.rel) facts.unshift(['Quan hệ với bạn', rl.rel.charAt(0).toUpperCase() + rl.rel.slice(1) + ' của bạn']); }
+  }
   if (r.other_names) facts.splice(1, 0, ['Tên khác', r.other_names]);
   if (p.died) {
     var deathTxt = r.death_date ? dualDate(r.death_date)
@@ -204,7 +210,9 @@ function adminBar(p){
     + '<button type="button" class="tool-btn primary" data-admin="edit" data-id="' + p.id + '">Sửa thông tin</button>'
     + '<button type="button" class="tool-btn" data-admin="add-child" data-id="' + p.id + '"><span class="plus">+</span> Thêm con</button>'
     + '<button type="button" class="tool-btn" data-admin="add-spouse" data-id="' + p.id + '"><span class="plus">+</span> Thêm ' + (p.sex === 'male' ? 'vợ' : 'chồng') + '</button>'
-    + (p.parentUnionId ? '' : '<button type="button" class="tool-btn" data-admin="add-parent" data-id="' + p.id + '"><span class="plus">+</span> Thêm cha/mẹ</button>')
+    + (p.parentIds.length < 2
+        ? '<button type="button" class="tool-btn" data-admin="add-parent" data-id="' + p.id + '"><span class="plus">+</span> Thêm ' + (p.parentIds.length ? (people[p.parentIds[0]].sex === 'male' ? 'mẹ' : 'cha') : 'cha/mẹ') + '</button>'
+        : '<button type="button" class="tool-btn secondary" data-admin="add-parent" data-id="' + p.id + '">Đổi cha/mẹ</button>')
     + '<label class="tool-btn"><input type="file" accept="image/*" data-admin-upload="avatar" hidden>Đổi ảnh chân dung</label>'
     + (p.photo ? '<button type="button" class="tool-btn secondary" data-admin="remove-avatar" data-id="' + p.id + '">Bỏ ảnh</button>' : '')
     + (p.parentUnionId ? '<button type="button" class="tool-btn secondary" data-admin="detach" data-id="' + p.id + '">Tách khỏi cha mẹ</button>' : '')
@@ -223,7 +231,13 @@ function renderDetail(){
     + '<button type="button" class="close" id="closeDetail" aria-label="Đóng phần chi tiết">×</button>'
     + '<div class="detail-person"><span class="photo' + (p.died ? ' deceased' : '') + '">' + avatar(p) + '</span><div>'
     + '<span class="gen-chip">Đời ' + p.gen + (p.branch ? ' · Chi ' + p.branch.n : '') + '</span>'
-    + '<h2>' + esc(p.name) + '</h2><p>' + esc(p.role) + ' · ' + esc(years(p)) + '</p></div></div>'
+    + '<h2>' + esc(p.name) + '</h2><p>' + esc(p.role) + ' · ' + esc(years(p)) + '</p>'
+    + (p.id !== GP.viewRootId
+        ? '<button type="button" class="tool-btn vr-btn" data-view-root="' + p.id + '" title="Vẽ cây bắt đầu từ ' + esc(p.name) + ', các con là các chi">'
+          + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="5" rx="1.2"/><rect x="2.5" y="16.5" width="6" height="5" rx="1.2"/><rect x="15.5" y="16.5" width="6" height="5" rx="1.2"/><path d="M12 7.5v4.5M5.5 16.5V12h13v4.5"/></svg>'
+          + ' Xem cây từ người này</button>'
+        : '<span class="vr-on">Đang làm gốc của cây</span>')
+    + '</div></div>'
     + adminBar(p)
     + '</div>'
     + '<div class="detail-tabs" role="tablist">'

@@ -10,8 +10,11 @@
 var people = {};          // id → người
 var all = [];             // mảng mọi người
 var unions = {};          // id → cặp vợ chồng {id, a, b, host, kids[]}
-var roots = [];           // người gốc của từng cây (thường chỉ 1: cụ tổ)
-var branches = [];        // các chi = con của cụ tổ chính {n, color, name, rootId, child}
+var roots = [];           // [người đang làm gốc khi xem] — cây vẽ từ người này xuống
+var topRoots = [];        // gốc thật của dữ liệu: người không có cha mẹ trên cây (cụ ngoại, cụ nội…)
+var looseRoots = [];      // nhánh không nối gì với cây đang xem (chỉ admin thấy để kéo thả gắn lại)
+var viewRootId = null;    // id người đang làm gốc
+var branches = [];        // các chi = con của người đang làm gốc {n, color, name, rootId, child}
 var timelineEvents = [];  // mốc dòng thời gian
 var siteSettings = { title:'Gia phả đại gia đình', subtitle:'', cover_url:null };
 var maxGen = 0;
@@ -34,7 +37,14 @@ var GP = (function(){
                  eventPeople:'gp_event_people', photos:'gp_photos', settings:'gp_settings' };
 
   function SupabaseBackend(client){
-    function check(res){ if (res.error) throw new Error(res.error.message || String(res.error)); return res.data; }
+    function check(res){
+      if (res.error) {
+        var msg = res.error.message || String(res.error);
+        if (/account_username/.test(msg)) msg += ' — hãy chạy lệnh SQL thêm cột account_username (cuối file db/gia-pha-schema.sql).';
+        throw new Error(msg);
+      }
+      return res.data;
+    }
     return {
       kind:'supabase',
       fetchAll: async function(){
@@ -61,7 +71,10 @@ var GP = (function(){
         return check(await client.from(TABLES[t]).update(patch).eq('id', id).select())[0];
       },
       remove: async function(t, id){ check(await client.from(TABLES[t]).delete().eq('id', id)); },
-      removeWhere: async function(t, col, val){ check(await client.from(TABLES[t]).delete().eq(col, val)); }
+      removeWhere: async function(t, col, val){ check(await client.from(TABLES[t]).delete().eq(col, val)); },
+      listAccounts: async function(){
+        return check(await client.from('accounts').select('username, fullname, role').order('username'));
+      }
     };
   }
 
@@ -124,6 +137,11 @@ var GP = (function(){
       },
       removeWhere: async function(t, col, val){
         db[t] = db[t].filter(function(x){ return x[col] !== val; });
+      },
+      listAccounts: async function(){
+        var s = null;
+        try { s = JSON.parse(sessionStorage.getItem('gp_demo_admin')); } catch (e) {}
+        return s && s.username ? [{ username:s.username, fullname:s.fullname || s.username, role:'admin' }] : [];
       }
     };
   }
@@ -161,7 +179,7 @@ var GP = (function(){
       photo:r.avatar_url || null, roleLabel:r.role_label || '',
       parentUnionId:r.parent_union_id || null,
       unionIds:[], parentIds:[], childIds:[], spouseIds:[], spouseId:null,
-      gen:0, branch:null, elder:false, gio:null, photos:[], raw:r
+      gen:0, branch:null, elder:false, inView:false, gio:null, photos:[], raw:r
     };
     var ld = r.death_lunar_day, lm = r.death_lunar_month;
     if (died && !(ld && lm) && r.death_date && typeof Lunar !== 'undefined') {
@@ -207,7 +225,7 @@ var GP = (function(){
 
   function build(d){
     raw = d;
-    people = {}; unions = {}; roots = []; branches = []; maxGen = 0;
+    people = {}; unions = {}; roots = []; topRoots = []; looseRoots = []; branches = []; maxGen = 0;
 
     d.persons.forEach(function(r){ people[r.id] = personFromRow(r); });
 
@@ -243,7 +261,8 @@ var GP = (function(){
       p.spouseId = p.spouseIds[0] || null;
     });
 
-    /* Người gốc: không có cha mẹ trong cây, và không phải vợ/chồng của người đã có chỗ trên cây. */
+    /* Gốc thật của dữ liệu: không có cha mẹ trên cây, và không phải vợ/chồng của người đã có cha mẹ.
+       Cột is_inlaw chỉ còn là gợi ý để chọn ai đứng đầu cặp cụ (cụ ông trước cụ bà). */
     var anchored = function(p){ return !!p.parentUnionId; };
     var candidates = all.filter(function(p){ return !p.parentUnionId; }).sort(function(a, b){
       if (a.inlaw !== b.inlaw) return a.inlaw ? 1 : -1;
@@ -255,62 +274,13 @@ var GP = (function(){
       if (placed[c.id]) return;
       var hostSpouse = c.spouseIds.map(function(id){ return people[id]; }).filter(anchored)[0];
       if (hostSpouse) { placed[c.id] = true; return; }
-      roots.push(c); placed[c.id] = true;
+      topRoots.push(c); placed[c.id] = true;
       c.spouseIds.forEach(function(id){ if (!anchored(people[id])) placed[id] = true; });
     });
-
-    /* Ai "chủ" một cặp (con vẽ dưới người đó): người trong họ có chỗ trên cây. */
-    Object.keys(unions).forEach(function(id){
-      var u = unions[id], A = people[u.a], B = u.b ? people[u.b] : null;
-      var isHost = function(x){ return x && (anchored(x) || roots.indexOf(x) >= 0); };
-      u.host = isHost(A) ? u.a : (isHost(B) ? u.b : u.a);
-    });
-
-    /* Đời: duyệt từ gốc xuống */
-    var queue = [];
-    roots.forEach(function(r){ r.gen = 1; queue.push(r); });
-    while (queue.length) {
-      var p = queue.shift();
-      p.unionIds.forEach(function(uid){
-        var u = unions[uid];
-        var sp = u.a === p.id ? u.b : u.a;
-        if (sp && !people[sp].gen) { people[sp].gen = p.gen; queue.push(people[sp]); }
-        u.kids.forEach(function(k){ if (!people[k].gen) { people[k].gen = p.gen + 1; queue.push(people[k]); } });
-      });
-    }
-    all.forEach(function(p){ if (!p.gen) p.gen = 1; if (p.gen > maxGen) maxGen = p.gen; p.elder = p.gen === 1; });
-
-    /* Cây chính = gốc có nhiều con cháu nhất, xếp lên đầu */
-    function countDesc(p, seen){
-      seen = seen || {}; if (seen[p.id]) return 0; seen[p.id] = 1;
-      return hostUnions(p).reduce(function(s, u){
-        return s + u.kids.reduce(function(t, k){ return t + 1 + countDesc(people[k], seen); }, 0);
-      }, 0);
-    }
-    roots.sort(function(a, b){ return countDesc(b) - countDesc(a); });
-
-    /* Chi = mỗi người con (đời 2) của cụ tổ chính */
-    if (roots.length) {
-      var colors = cfg.branchColors || ['#a63d2a'];
-      var kids = [];
-      hostUnions(roots[0]).forEach(function(u){ u.kids.forEach(function(k){ kids.push(people[k]); }); });
-      kids.sort(cmpSiblings);
-      kids.forEach(function(child, i){
-        var b = { n:i + 1, color:child.raw.branch_color || colors[i % colors.length],
-                  name:child.raw.branch_name || '', rootId:child.id, child:child };
-        branches.push(b);
-        var stack = [child];
-        while (stack.length) {
-          var x = stack.pop();
-          if (x.branch) continue;
-          x.branch = b;
-          x.spouseIds.forEach(function(s){ if (!people[s].branch && people[s].gen === x.gen) people[s].branch = b; });
-          hostUnions(x).forEach(function(u){ u.kids.forEach(function(k){ stack.push(people[k]); }); });
-        }
-      });
-    }
-
-    all.forEach(function(p){ p.role = autoRole(p); });
+    /* Gốc có nhiều con cháu nhất xếp lên đầu (là gốc mặc định khi chưa đăng nhập) */
+    var size = {};
+    topRoots.forEach(function(r){ size[r.id] = subtree(r.id).order.length; });
+    topRoots.sort(function(a, b){ return size[b.id] - size[a.id]; });
 
     /* Ảnh */
     var photoObjs = (d.photos || []).map(function(r){
@@ -327,11 +297,10 @@ var GP = (function(){
       (byEvent[r.event_id] = byEvent[r.event_id] || []).push(r.person_id);
     });
     timelineEvents = (d.events || []).map(function(r){
-      var b = branches.filter(function(x){ return x.rootId === r.branch_root_id; })[0];
       return {
         id:r.id, year:Number(r.year), date:r.event_date || null, title:r.title || '', caption:r.caption || '',
-        type:r.event_type || 'Sự kiện dòng họ', branch:b ? b.n : 0, branchRootId:b ? b.rootId : null,
-        people:(byEvent[r.id] || []).sort(function(x, y){ return people[x].gen - people[y].gen || cmpSiblings(people[x], people[y]); }),
+        type:r.event_type || 'Sự kiện dòng họ', branch:0, branchRootId:null,   // chi tính lại theo gốc đang xem
+        people:(byEvent[r.id] || []),
         photos:photoObjs.filter(function(ph){ return ph.eventId === r.id; }),
         scene:['portrait','home','garden','clan'][Math.abs(hash(r.id)) % 4], raw:r
       };
@@ -339,6 +308,163 @@ var GP = (function(){
 
     var s = (d.settings || []).filter(function(x){ return x.key === 'site'; })[0];
     siteSettings = Object.assign({ title:'Gia phả đại gia đình', subtitle:'', cover_url:null }, s ? s.value : {});
+
+    applyView(viewRootId);
+  }
+
+  /* =====================================================
+     Gốc đang xem: mọi thứ "trong họ / dâu rể / đời / chi / vai vế" tính theo người này.
+     Cùng một người (vd. chồng của con gái) xem bên ngoại là rể, xem bên nội là con trai.
+     ===================================================== */
+  // Con cháu của rootId (kể cả chính nó) + vợ/chồng của họ; đời tính từ rootId = 1.
+  function subtree(rootId){
+    var blood = {}, inlaw = {}, gen = {}, order = [rootId];
+    blood[rootId] = true; gen[rootId] = 1;
+    for (var i = 0; i < order.length; i++) {
+      var p = people[order[i]];
+      p.childIds.forEach(function(k){
+        if (blood[k]) return;
+        blood[k] = true; gen[k] = gen[p.id] + 1; order.push(k);
+      });
+    }
+    order.forEach(function(id){
+      people[id].spouseIds.forEach(function(s){
+        if (blood[s] || inlaw[s]) return;
+        inlaw[s] = true; gen[s] = gen[id];
+      });
+    });
+    return { root:rootId, blood:blood, inlaw:inlaw, gen:gen, order:order };
+  }
+  // Ghi kết quả một cây vào người/cặp. force = ghi đè (cây đang xem), không thì ai có trước giữ trước.
+  function applyTree(t, force){
+    function setP(id, isInlaw){
+      var p = people[id];
+      if (!force && p._done) return;
+      p._done = true; p.gen = t.gen[id]; p.inlaw = isInlaw;
+    }
+    t.order.forEach(function(id){ setP(id, false); });
+    Object.keys(t.inlaw).forEach(function(id){ setP(id, true); });
+    Object.keys(unions).forEach(function(uid){
+      var u = unions[uid], ab = !!t.blood[u.a], bb = !!(u.b && t.blood[u.b]);
+      if (!ab && !bb) return;
+      if (!force && u._done) return;
+      u._done = true;
+      // Chủ cặp = người trong họ của cây này → con vẽ dưới người đó
+      u.host = ab && bb ? (t.gen[u.b] < t.gen[u.a] ? u.b : u.a) : (ab ? u.a : u.b);
+    });
+  }
+  // Mọi người nối với id qua cha mẹ / con / vợ chồng
+  function component(id){
+    var seen = {}, stack = [id];
+    while (stack.length) {
+      var x = stack.pop(); if (seen[x] || !people[x]) continue; seen[x] = true;
+      var p = people[x];
+      p.parentIds.concat(p.childIds, p.spouseIds).forEach(function(y){ if (!seen[y]) stack.push(y); });
+    }
+    return seen;
+  }
+  function applyView(rootId){
+    all.forEach(function(p){ p._done = false; p.gen = 0; p.inlaw = !!p.raw.is_inlaw; p.inView = false; p.branch = null; p.elder = false; });
+    Object.keys(unions).forEach(function(id){ unions[id]._done = false; unions[id].host = unions[id].a; });
+    roots = []; branches = []; looseRoots = []; maxGen = 0;
+
+    // Lượt 1: mọi người có đời/vai vế theo gốc thật của mình (để tìm kiếm, ngày giỗ… vẫn có thông tin)
+    topRoots.forEach(function(r){ applyTree(subtree(r.id), false); });
+    all.forEach(function(p){ if (!p.gen) p.gen = 1; });
+
+    if (!rootId || !people[rootId]) {
+      // Mặc định (chưa đăng nhập / chưa gắn tài khoản): người admin chọn, không có thì gốc có nhiều con cháu nhất
+      var def = siteSettings && siteSettings.default_view_id;
+      rootId = def && people[def] ? def : (topRoots[0] ? topRoots[0].id : (all[0] ? all[0].id : null));
+    }
+    viewRootId = rootId;
+    if (rootId) {
+      // Lượt 2: cây đang xem ghi đè
+      var t = subtree(rootId);
+      applyTree(t, true);
+      t.order.concat(Object.keys(t.inlaw)).forEach(function(id){
+        var p = people[id]; p.inView = true;
+        if (p.gen > maxGen) maxGen = p.gen;
+      });
+      roots = [people[rootId]];
+      var comp = component(rootId);
+      looseRoots = topRoots.filter(function(r){ return !comp[r.id]; });
+
+      /* Chi = mỗi người con của người đang làm gốc */
+      var colors = cfg.branchColors || ['#a63d2a'];
+      var kids = [];
+      hostUnions(roots[0]).forEach(function(u){ u.kids.forEach(function(k){ kids.push(people[k]); }); });
+      kids.sort(cmpSiblings);
+      kids.forEach(function(child, i){
+        var b = { n:i + 1, color:child.raw.branch_color || colors[i % colors.length],
+                  name:child.raw.branch_name || '', rootId:child.id, child:child };
+        branches.push(b);
+        var stack = [child];
+        while (stack.length) {
+          var x = stack.pop();
+          if (x.branch) continue;
+          x.branch = b;
+          x.spouseIds.forEach(function(s){ if (!people[s].branch && people[s].inlaw && people[s].gen === x.gen) people[s].branch = b; });
+          hostUnions(x).forEach(function(u){ u.kids.forEach(function(k){ stack.push(people[k]); }); });
+        }
+      });
+    }
+    all.forEach(function(p){ p.role = autoRole(p); p.elder = p.gen === 1; });   // elder: ảnh minh họa tóc bạc cho đời các cụ
+
+    timelineEvents.forEach(function(e){
+      var b = branches.filter(function(x){ return x.rootId === e.raw.branch_root_id; })[0];
+      e.branch = b ? b.n : 0; e.branchRootId = b ? b.rootId : null;
+      e.people.sort(function(x, y){ return people[x].gen - people[y].gen || cmpSiblings(people[x], people[y]); });
+    });
+  }
+  /* Đổi gốc xem. silent = không báo các phần khác vẽ lại (người gọi tự vẽ). */
+  function setView(id, silent){
+    applyView(id);
+    if (!silent) emit();
+  }
+  function inViewOf(rootId, id){
+    var t = subtree(rootId);
+    return !!(t.blood[id] || t.inlaw[id]);
+  }
+  function parentsOf(id){ return people[id] ? people[id].parentIds.map(function(x){ return people[x]; }) : []; }
+  function fatherOf(id){ return parentsOf(id).filter(function(x){ return x.sex === 'male'; })[0] || null; }
+  function motherOf(id){ return parentsOf(id).filter(function(x){ return x.sex === 'female'; })[0] || null; }
+  /* Lên n bậc: bước đầu theo bên (nội = cha, ngoại = mẹ), các bước sau theo đường cha
+     (thiếu cha thì theo mẹ). Thiếu dữ liệu thì dừng ở người cao nhất đã có. */
+  function ancestorUp(id, side, n){
+    var cur = side === 'ngoai' ? motherOf(id) : fatherOf(id);
+    if (!cur) return null;
+    for (var i = 1; i < n; i++) {
+      var up = fatherOf(cur.id) || motherOf(cur.id);
+      if (!up) break;
+      cur = up;
+    }
+    return cur;
+  }
+  /* Gốc nên dùng để thấy được id: tổ tiên gần nhất của gốc hiện tại có chứa id,
+     không có thì tổ tiên cao nhất của chính id (đi theo đường cha). */
+  function rootContaining(id){
+    if (!people[id]) return viewRootId;
+    if (viewRootId && inViewOf(viewRootId, id)) return viewRootId;
+    var seen = {}, queue = viewRootId ? parentsOf(viewRootId).map(function(p){ return p.id; }) : [];
+    while (queue.length) {
+      var x = queue.shift(); if (seen[x]) continue; seen[x] = true;
+      if (inViewOf(x, id)) return x;
+      parentsOf(x).forEach(function(p){ queue.push(p.id); });
+    }
+    var cur = people[id], guard = 0;
+    if (cur.inlaw && cur.spouseIds.length && !cur.parentIds.length) cur = people[cur.spouseIds[0]];
+    while (guard++ < 200) {
+      var up = fatherOf(cur.id) || motherOf(cur.id);
+      if (!up) break;
+      cur = up;
+    }
+    return cur.id;
+  }
+  function personByAccount(username){
+    if (!username) return null;
+    var u = String(username).trim().toLowerCase();
+    return all.filter(function(p){ return p.raw.account_username && String(p.raw.account_username).trim().toLowerCase() === u; })[0] || null;
   }
 
   /* Các cặp mà người này "chủ" — con của các cặp đó vẽ dưới người này */
@@ -472,7 +598,7 @@ var GP = (function(){
   var PERSON_COLS = ['full_name','other_names','gender','is_inlaw','birth_order','role_label','parent_union_id',
     'birth_year','birth_date','is_deceased','death_year','death_date','death_lunar_day','death_lunar_month',
     'hometown','residence','occupation','phone',
-    'biography','avatar_url','avatar_key','branch_name','branch_color'];
+    'biography','avatar_url','avatar_key','branch_name','branch_color','account_username'];
   function cleanPerson(f){
     var out = {};
     PERSON_COLS.forEach(function(k){
@@ -519,17 +645,67 @@ var GP = (function(){
     await reload();
     return sp.id;
   }
-  /* Thêm cha/mẹ cho người chưa có cha mẹ trên cây (vd. tìm được thêm đời trên cụ tổ) */
-  async function addParent(childId, fields){
-    if (people[childId].parentUnionId) throw new Error('Người này đã có cha mẹ trên cây.');
-    var row = cleanPerson(Object.assign({}, fields, { is_inlaw:false }));
-    var parent = await backend.insert('persons', row);
-    var u = await backend.insert('unions', { partner1_id:parent.id, partner2_id:null, union_order:1, status:'single' });
-    var patch = { parent_union_id:u.id };
-    if (people[childId].inlaw) patch.is_inlaw = false;
-    await backend.update('persons', childId, patch);
+  /* Gắn cha / mẹ cho một người. spec.father / spec.mother = {id} (người có sẵn) | {fields} (tạo mới) | null.
+     Tự tìm cặp vợ chồng có sẵn của hai người, không có thì tạo. Không đổi dâu/rể (tính theo gốc đang xem). */
+  async function setParents(childId, spec){
+    var child = people[childId];
+    if (!child) throw new Error('Không tìm thấy người này.');
+    spec = spec || {};
+    [spec.father, spec.mother].forEach(function(x){
+      if (!x || !x.id) return;
+      if (!people[x.id]) throw new Error('Người được chọn không còn trong gia phả.');
+      if (x.id === childId) throw new Error('Không thể chọn chính ' + child.name + ' làm cha/mẹ.');
+      if (child.spouseIds.indexOf(x.id) >= 0) throw new Error(people[x.id].name + ' đang là vợ/chồng của ' + child.name + '.');
+      if (isDescendant(childId, x.id)) throw new Error(people[x.id].name + ' đang là con cháu của ' + child.name + ' — sẽ tạo vòng lặp.');
+    });
+    if (spec.father && spec.mother && spec.father.id && spec.father.id === spec.mother.id) throw new Error('Cha và mẹ đang là cùng một người.');
+    if (!spec.father && !spec.mother) throw new Error('Chưa chọn cha hoặc mẹ.');
+
+    async function resolve(x, sex){
+      if (!x) return null;
+      if (x.id) return x.id;
+      var row = cleanPerson(Object.assign({}, x.fields, { gender:sex, is_inlaw:false }));
+      if (!row.full_name) throw new Error('Chưa nhập tên ' + (sex === 'male' ? 'cha' : 'mẹ') + '.');
+      return (await backend.insert('persons', row)).id;
+    }
+    var f = await resolve(spec.father, 'male'), m = await resolve(spec.mother, 'female');
+    function others(u){ return u.kids.filter(function(k){ return k !== childId; }).length; }
+    var cur = child.parentUnionId ? unions[child.parentUnionId] : null, uid = null;
+    if (f && m) {
+      var both = unionsOf(f).filter(function(u){ return (u.a === f && u.b === m) || (u.a === m && u.b === f); })[0];
+      if (both) uid = both.id;
+      else {
+        // Cặp hiện tại chỉ có một người (đã biết cha hoặc mẹ) → bổ sung người còn lại, anh chị em cũng có đủ cha mẹ
+        var lone = (cur && !cur.b && (cur.a === f || cur.a === m)) ? cur
+          : unionsOf(f).concat(unionsOf(m)).filter(function(u){ return !u.b && !others(u); })[0];
+        if (lone) {
+          await backend.update('unions', lone.id, { partner1_id:f, partner2_id:m, status:'married' });
+          uid = lone.id;
+        } else {
+          uid = (await backend.insert('unions', { partner1_id:f, partner2_id:m, union_order:unionsOf(f).length + 1, status:'married' })).id;
+        }
+      }
+    } else {
+      var one = f || m;
+      var single = unionsOf(one).filter(function(u){ return !u.b; })[0];
+      uid = single ? single.id
+        : (await backend.insert('unions', { partner1_id:one, partner2_id:null, union_order:unionsOf(one).length + 1, status:'single' })).id;
+    }
+    if (child.parentUnionId !== uid) await backend.update('persons', childId, { parent_union_id:uid });
     await reload();
-    return parent.id;
+    return uid;
+  }
+  /* Giữ tên cũ: thêm một người làm cha/mẹ (theo giới tính trong fields) */
+  async function addParent(childId, fields){
+    var sex = fields.gender === 'female' ? 'female' : 'male';
+    var spec = {}; spec[sex === 'male' ? 'father' : 'mother'] = { fields:fields };
+    var before = all.map(function(p){ return p.id; });
+    await setParents(childId, spec);
+    return all.filter(function(p){ return before.indexOf(p.id) < 0; }).map(function(p){ return p.id; })[0] || childId;
+  }
+  async function listAccounts(){
+    if (!backend || !backend.listAccounts) return [];
+    try { return await backend.listAccounts(); } catch (e) { console.warn('[GP] accounts', e); return []; }
   }
   /* Kéo thả: đặt childId làm con của targetId (cặp unionId nếu target có nhiều vợ/chồng) */
   function canMove(childId, targetId){
@@ -542,9 +718,8 @@ var GP = (function(){
     var err = canMove(childId, targetId);
     if (err) throw new Error(err);
     var uid = await ensureUnionFor(targetId, unionId);
-    var patch = { parent_union_id:uid };
-    if (people[childId].inlaw) patch.is_inlaw = false;
-    await backend.update('persons', childId, patch);
+    // Không đổi dâu/rể thành người trong họ: vai dâu/rể tính theo gốc đang xem
+    await backend.update('persons', childId, { parent_union_id:uid });
     await reload();
   }
   async function detachChild(childId){
@@ -682,7 +857,10 @@ var GP = (function(){
   return {
     load:load, reload:reload, on:on, build:build, hostUnions:hostUnions, unionsOf:unionsOf,
     isDescendant:isDescendant, canMove:canMove, cmpSiblings:cmpSiblings,
-    savePerson:savePerson, addChild:addChild, addSpouse:addSpouse, addParent:addParent, moveChild:moveChild, detachChild:detachChild,
+    savePerson:savePerson, addChild:addChild, addSpouse:addSpouse, addParent:addParent, setParents:setParents, moveChild:moveChild, detachChild:detachChild,
+    setView:setView, inViewOf:inViewOf, parentsOf:parentsOf, fatherOf:fatherOf, motherOf:motherOf, ancestorUp:ancestorUp,
+    rootContaining:rootContaining, personByAccount:personByAccount, listAccounts:listAccounts,
+    get viewRootId(){ return viewRootId; },
     updateUnion:updateUnion, deletePerson:deletePerson, setAvatar:setAvatar, removeAvatar:removeAvatar,
     saveEvent:saveEvent, deleteEvent:deleteEvent, addPhotos:addPhotos, updatePhoto:updatePhoto, deletePhoto:deletePhoto,
     saveSettings:saveSettings, setCover:setCover, setSiteAvatar:setSiteAvatar, removeSiteAvatar:removeSiteAvatar, importSample:importSample,

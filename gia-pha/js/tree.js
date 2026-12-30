@@ -109,14 +109,32 @@ function nodeHtml(p, note){
   }
   return '<div class="family' + (open ? ' open' : '') + '">' + html + '</div>';
 }
-/* Một gốc (cụ tổ): luôn hiện sẵn đời con. Gốc phụ = nhánh chưa gắn vào cây chính.
+/* Phía trên đỉnh cây: cha / mẹ của người đang làm gốc — bấm để lên một đời (đi được cả đường cha lẫn đường mẹ).
+   Admin: thêm cha/mẹ ngay tại đây khi còn thiếu. */
+function upChipsHtml(r){
+  var ps = r.parentIds.map(function(id){ return people[id]; }).filter(Boolean)
+    .sort(function(a, b){ return a.sex === b.sex ? 0 : (a.sex === 'male' ? -1 : 1); });
+  var html = ps.map(function(p){
+    return '<button type="button" class="up-chip ' + p.sex + '" data-view-root="' + p.id + '" title="Xem cây từ ' + esc(p.name) + '">'
+      + '<span class="up-arrow" aria-hidden="true">↑</span><span class="photo">' + avatar(p) + '</span>'
+      + '<span class="up-text"><small>' + (p.sex === 'male' ? 'Cha' : 'Mẹ') + ' của ' + esc(r.name) + '</small><b>' + esc(p.name) + '</b></span></button>';
+  }).join('');
+  if (ps.length < 2) {
+    html += '<button type="button" class="up-chip add admin-only" data-admin="add-parent" data-id="' + r.id + '">'
+      + '<span class="up-arrow" aria-hidden="true">↑</span><span class="up-text"><b>Thêm ' + (ps.length ? (ps[0].sex === 'male' ? 'mẹ' : 'cha') : 'cha / mẹ') + '</b><small>Đời trên của ' + esc(r.name) + '</small></span></button>';
+  }
+  // Chưa có cha mẹ: chỉ còn nút thêm của admin → cả hàng ẩn với người xem thường
+  return html ? '<div class="up-chips' + (ps.length ? '' : ' admin-only') + '">' + html + '</div>' : '';
+}
+/* Một gốc: luôn hiện sẵn đời con. Gốc phụ = nhánh chưa gắn vào cây chính.
    chi: khi lọc theo chi, người đứng đầu chi được vẽ làm gốc của cây. */
 function rootHtml(r, main, chi){
   var kids = kidsOf(r);
   var label = chi ? 'Chi ' + chi.n + (chi.name ? ' · ' + esc(chi.name) : '') + ' · Đời ' + r.gen
-            : (main ? 'Đời 1 · Các cụ' : 'Nhánh chưa gắn vào cây chính');
+            : (main ? 'Đời 1 · ' + (r.parentIds.length ? 'Gốc đang xem' : 'Các cụ') : 'Nhánh chưa gắn vào cây chính');
   var html = '<div class="tree-root' + (main ? ' main' : ' loose') + (chi ? ' chi-view' : '') + '"'
     + (chi ? ' style="--chi:' + chi.color + '"' : '') + '>'
+    + (main && !chi ? upChipsHtml(r) : '')
     + '<div class="gen-center"><span class="gen-chip">' + label + '</span></div>'
     + (main ? '' : '<p class="loose-hint admin-only">Kéo tay nắm ⠿ của người này thả vào thẻ cha/mẹ để gắn vào cây.</p>')
     + coupleHtml(r, main ? 'big' : '', false);
@@ -220,9 +238,10 @@ function renderTree(fit){
     return;
   }
   var chi = selectedChi();
+  var loose = document.body.classList.contains('gp-admin') ? looseRoots : [];
   canvas.innerHTML = '<div class="tree-forest">'
     + (chi ? rootHtml(chi.child, true, chi)
-           : roots.map(function(r, i){ return rootHtml(r, i === 0); }).join('')) + '</div>';
+           : roots.concat(loose).map(function(r, i){ return rootHtml(r, i === 0); }).join('')) + '</div>';
   markSelected();
   positionBuses();
   if (fit === false) applyView(); else defaultTreeView();
@@ -245,24 +264,37 @@ function toggleNode(id){
   else openNodes[id] = true;
   renderTree(true);
 }
-/* Người đứng "chủ" thẻ: chính họ nếu là người trong họ, không thì người vợ/chồng có chỗ trên cây. */
+/* Người đứng "chủ" thẻ: chính họ nếu là người trong họ (theo gốc đang xem), không thì người vợ/chồng trong họ. */
 function ownerOf(p){
-  if (p.parentUnionId || roots.indexOf(p) >= 0) return p;
+  if (!p.inlaw || roots.indexOf(p) >= 0) return p;
   for (var i = 0; i < p.unionIds.length; i++) {
     var u = unions[p.unionIds[i]];
     if (u.host !== p.id) return people[u.host];
   }
   return p;
 }
-/* Mở đúng đường từ gốc tới một người để thẻ của họ hiện trên cây. */
+/* Mở đúng đường từ gốc tới một người để thẻ của họ hiện trên cây.
+   Người nằm ngoài cây đang xem (đời trên, họ bên kia…) → tự đổi gốc sang tổ tiên chứa họ. */
 function revealPerson(id, only){
+  if (!people[id]) return;
+  // Người thuộc nhánh rời đang vẽ cho admin (vừa thêm "người gốc mới") → giữ nguyên gốc, không nhảy cây
+  var inLoose = document.body.classList.contains('gp-admin')
+    && looseRoots.some(function(r){ return GP.inViewOf(r.id, id); });
+  if (!people[id].inView && !inLoose) {
+    var nr = GP.rootContaining(id);
+    if (nr && nr !== GP.viewRootId) {
+      GP.setView(nr, true);
+      openNodes = {}; treeFilter = 'all';
+      if (typeof refreshAround === 'function') refreshAround();
+    }
+  }
   var chi = selectedChi();
   if (chi && people[id] && people[id].branch !== chi) {   // người ngoài chi đang lọc → về cây đầy đủ
     treeFilter = 'all'; updateFilterCount();
   }
   if (only) openNodes = {};
   var q = ownerOf(people[id]), guard = 0;
-  while (q && q.parentUnionId && guard++ < 200) {
+  while (q && q.parentUnionId && roots.indexOf(q) < 0 && guard++ < 200) {
     var host = people[unions[q.parentUnionId].host];
     openNodes[host.id] = true;
     q = ownerOf(host);
@@ -306,13 +338,13 @@ var treeFilterCount = document.getElementById('treeFilterCount');
 var treeFilterItems = [];   // [{v, label, n, color, group}]
 function countFor(v){
   var keep = treeFilter; treeFilter = v;
-  var n = all.filter(filterMatch).length;
+  var n = all.filter(function(p){ return p.inView && filterMatch(p); }).length;
   treeFilter = keep;
   return n;
 }
-/* Dựng lại danh sách lựa chọn (số chi, số người thay đổi theo dữ liệu) */
+/* Dựng lại danh sách lựa chọn (số chi, số người thay đổi theo dữ liệu và gốc đang xem) */
 function refreshTreeFilter(){
-  treeFilterItems = [{ v:'all', label:'Tất cả thành viên', n:all.length, icon:'all' }];
+  treeFilterItems = [{ v:'all', label:'Tất cả thành viên', n:countFor('all'), icon:'all' }];
   [['Quan hệ', ['blood','inlaw']], ['Tình trạng', ['alive','dead']]].forEach(function(g){
     g[1].forEach(function(k){ treeFilterItems.push({ v:k, label:TREE_FILTERS[k].label, n:countFor(k), group:g[0], icon:k }); });
   });
@@ -353,7 +385,7 @@ function updateFilterCount(){
   treeFilterBox.classList.toggle('active', on);
   var chi = selectedChi();
   treeFilterBox.style.setProperty('--tf-color', chi ? chi.color : '');
-  treeFilterCount.textContent = on ? all.filter(filterMatch).length + ' người' : '';
+  treeFilterCount.textContent = on ? countFor(treeFilter) + ' người' : '';
   treeFilterMenu.querySelectorAll('.tf-item').forEach(function(el){
     var sel = el.dataset.tf === treeFilter;
     el.classList.toggle('on', sel); el.setAttribute('aria-selected', String(sel));
@@ -364,7 +396,7 @@ function setTreeFilter(v){
   if (selectedChi()) openNodes = {};          // lọc theo chi: vẽ riêng chi, mở từ đời con
   else if (treeFilter !== 'all') {
     openNodes = {};
-    all.filter(filterMatch).forEach(function(p){ revealPerson(p.id); });
+    all.filter(function(p){ return p.inView && filterMatch(p); }).forEach(function(p){ revealPerson(p.id); });
   }
   updateFilterCount();
   renderTree(true);

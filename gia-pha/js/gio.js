@@ -135,7 +135,8 @@ function renderGio(){
   var now = new Date();
   var todayJd = Lunar.jdFromDate(now.getDate(), now.getMonth() + 1, now.getFullYear());
   var todayLunar = Lunar.toLunar(now.getDate(), now.getMonth() + 1, now.getFullYear());
-  var list = all.filter(function(p){ return p.gio; })
+  // Chỉ ngày giỗ của những người trên cây đang xem (bên nội / bên ngoại, từ gốc đang chọn xuống)
+  var list = all.filter(function(p){ return p.gio && p.inView; })
     .map(function(p){ return nextGio(p, todayJd, todayLunar); })
     .sort(function(a, b){ return a.days - b.days; });
 
@@ -146,7 +147,7 @@ function renderGio(){
   var badge = document.getElementById('gioCount');
   if (!list.length) {
     badge.textContent = '';
-    view.innerHTML = '<div class="gio-empty">Chưa có ngày giỗ nào. Ngày giỗ hiện ở đây khi người đã mất được ghi <b>ngày mất</b> (dương hoặc âm lịch).'
+    view.innerHTML = '<div class="gio-empty">Chưa có ngày giỗ nào trên cây đang xem. Ngày giỗ hiện ở đây khi người đã mất được ghi <b>ngày mất</b> (dương hoặc âm lịch).'
       + '<span class="admin-only"> Mở hồ sơ một người → Sửa thông tin → tab “Ngày sinh · mất”.</span></div>';
     return;
   }

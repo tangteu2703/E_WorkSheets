@@ -99,9 +99,9 @@ var GPAdmin = (function(){
   function openLogin(){
     var demo = isDemoLogin();
     var ov = modal('<button type="button" class="close" data-close aria-label="Đóng">×</button>'
-      + '<h3 class="gp-modal-title">Đăng nhập quản trị</h3>'
+      + '<h3 class="gp-modal-title">Đăng nhập</h3>'
       + (demo ? '<p class="gp-note">Đang ở <b>chế độ thử</b> (dữ liệu mẫu, không lưu lên database) — nhập tên bất kỳ để thử các tính năng sửa.</p>'
-              : '<p class="gp-note">Dùng tài khoản E-WorkSheet có quyền <b>admin</b>.</p>')
+              : '<p class="gp-note">Dùng tài khoản E-WorkSheet. Tài khoản đã được gắn với một người trong gia phả sẽ xem được <b>bên nội / bên ngoại</b> của mình. Chỉ tài khoản <b>admin</b> mới sửa được gia phả.</p>')
       + '<form class="gp-login"><label>Tên đăng nhập<input class="gp-input" name="u" autocomplete="username" required></label>'
       + '<label>Mật khẩu<input class="gp-input" name="p" type="password" autocomplete="current-password"' + (demo ? '' : ' required') + '></label>'
       + '<p class="gp-error" hidden></p>'
@@ -122,11 +122,11 @@ var GPAdmin = (function(){
       var s = await authLogin(form.u.value, form.p.value);
       btn.disabled = false; btn.textContent = 'Đăng nhập';
       if (!s) { err.textContent = 'Sai tên đăng nhập hoặc mật khẩu.'; err.hidden = false; return; }
-      if (s.role !== 'admin') {
-        err.textContent = 'Tài khoản này không có quyền admin — chỉ xem được gia phả.'; err.hidden = false;
-        return;
-      }
-      ov.remove(); applyRole(); toast('Xin chào ' + (s.fullname || s.username) + ' — đã vào chế độ quản trị', 'ok');
+      ov.remove(); applyRole();
+      var linked = GP.personByAccount(s.username);
+      toast('Xin chào ' + (s.fullname || s.username)
+        + (s.role === 'admin' ? ' — đã vào chế độ quản trị' : '')
+        + (linked ? '' : ' · tài khoản chưa được gắn với ai trong gia phả'), 'ok', 4500);
     });
   }
   function logout(){
@@ -134,7 +134,7 @@ var GPAdmin = (function(){
     if (!isDemoLogin()) { sessionStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(TOKEN_KEY); }
     setEdit(false);
     applyRole();
-    toast('Đã đăng xuất quản trị');
+    toast('Đã đăng xuất');
   }
 
   /* =====================================================
@@ -145,10 +145,15 @@ var GPAdmin = (function(){
   body.appendChild(dock);
   function renderDock(){
     var s = session();
+    if (s && !isAdmin()) {   // tài khoản thường: chỉ xem
+      dock.innerHTML = '<div class="gp-dock-bar"><span class="gp-dock-who"><i></i>' + esc(s.fullname || s.username) + '</span>'
+        + '<button type="button" class="gp-dock-btn ghost" data-dock="logout">Đăng xuất</button></div>';
+      return;
+    }
     if (!isAdmin()) {
-      dock.innerHTML = '<button type="button" class="gp-dock-login" data-dock="login" title="Đăng nhập quản trị">'
+      dock.innerHTML = '<button type="button" class="gp-dock-login" data-dock="login" title="Đăng nhập để xem theo gia đình của bạn">'
         + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
-        + '<span>Quản trị</span></button>';
+        + '<span>Đăng nhập</span></button>';
       return;
     }
     var edit = body.classList.contains('gp-edit');
@@ -170,9 +175,12 @@ var GPAdmin = (function(){
   function applyRole(){
     var admin = isAdmin();
     body.classList.toggle('gp-admin', admin);
+    body.classList.toggle('gp-member', !!session());
     if (!admin) body.classList.remove('gp-edit');
     renderDock();
-    if (typeof refreshAll === 'function') refreshAll(false);
+    // Mở cây theo người đăng nhập (cụ bên nội/ngoại), chưa đăng nhập thì từ gốc lớn nhất
+    if (window.GPView && all.length) GPView.start();
+    else if (typeof refreshAll === 'function') refreshAll(false);
   }
   dock.addEventListener('click', function(e){
     var b = e.target.closest('[data-dock]'); if (!b) return;
@@ -197,11 +205,13 @@ var GPAdmin = (function(){
       var p = people[selectedId];
       opts.unshift(
         { label:'<b>Con của ' + esc(p.name) + '</b><small>Người đang chọn trên cây</small>', value:'child' },
-        { label:'<b>' + (p.sex === 'male' ? 'Vợ' : 'Chồng') + ' của ' + esc(p.name) + '</b>', value:'spouse' });
+        { label:'<b>' + (p.sex === 'male' ? 'Vợ' : 'Chồng') + ' của ' + esc(p.name) + '</b>', value:'spouse' },
+        { label:'<b>Cha / mẹ của ' + esc(p.name) + '</b><small>Thêm đời trên — chọn người đã có hoặc tạo mới</small>', value:'parent' });
     }
     var v = await chooseBox('Thêm người', opts);
     if (v === 'child') openPersonEditor({ mode:'child', parentId:selectedId });
     else if (v === 'spouse') openPersonEditor({ mode:'spouse', personId:selectedId });
+    else if (v === 'parent') openParentsEditor(selectedId);
     else if (v === 'root') openPersonEditor({ mode:'root' });
   }
 
@@ -210,11 +220,28 @@ var GPAdmin = (function(){
       + '<h3 class="gp-modal-title">Thông tin trang</h3>'
       + '<form class="gp-form-grid one"><label>Tiêu đề<input class="gp-input" name="title" value="' + esc(siteSettings.title || '') + '"></label>'
       + '<label>Dòng phụ (để trống = tự ghi "Con cháu …" theo tên các cụ)<input class="gp-input" name="subtitle" value="' + esc(siteSettings.subtitle || '') + '"></label>'
+      + (function(){
+          var def = siteSettings.default_view_id && people[siteSettings.default_view_id];
+          var cur = people[GP.viewRootId];
+          return '<div class="gp-field"><span>Khi chưa đăng nhập (hoặc tài khoản chưa gắn), mở cây từ</span>'
+            + '<b>' + (def ? esc(def.name) : 'Tự chọn: gốc có nhiều con cháu nhất') + '</b>'
+            + '<div class="gp-inline">'
+            + (cur && (!def || def.id !== cur.id) ? '<button type="button" class="tool-btn" data-def-view="' + cur.id + '">Dùng gốc đang xem: ' + esc(cur.name) + '</button>' : '')
+            + (def ? '<button type="button" class="tool-btn secondary" data-def-view="">Về tự chọn</button>' : '')
+            + '</div></div>';
+        })()
       + (siteSettings.avatar_url ? '<button type="button" class="tool-btn secondary" data-rm-site-avatar>Bỏ ảnh đại diện (về biểu tượng cây)</button>' : '')
       + '<div class="gp-modal-actions"><button type="submit" class="tool-btn primary">Lưu</button></div></form>', 'small');
     var form = ov.querySelector('form');
     ov.addEventListener('click', async function(e){
       if (e.target === ov || e.target.closest('[data-close]')) { ov.remove(); return; }
+      var dv = e.target.closest('[data-def-view]');
+      if (dv) {
+        ov.remove();
+        await busy('Đang lưu…', function(){ return GP.saveSettings({ default_view_id:dv.dataset.defView || null }); });
+        toast('Đã lưu gốc mặc định', 'ok');
+        return;
+      }
       if (e.target.closest('[data-rm-site-avatar]')) {
         ov.remove();
         await busy('Đang lưu…', function(){ return GP.removeSiteAvatar(); });
@@ -311,8 +338,11 @@ var GPAdmin = (function(){
       + '<label><input type="radio" name="gender" value="male"' + (sex === 'male' ? ' checked' : '') + '> Nam</label>'
       + '<label><input type="radio" name="gender" value="female"' + (sex === 'female' ? ' checked' : '') + '> Nữ</label></div></div>'
       + field('Thứ mấy trong nhà', 'birth_order', r.birth_order, 'type="number" min="1" max="30"', '1 = trưởng / cả. Dùng để xếp anh chị em.')
-      + '<label class="gp-check"><input type="checkbox" name="is_inlaw"' + (inlawDefault ? ' checked' : '') + '> Là dâu / rể (không cùng huyết thống)</label>'
-      + field('Vai vế hiển thị', 'role_label', r.role_label, '', 'Để trống = tự tính (vd. "Con trai trưởng", "Cháu dâu").')
+      + field('Vai vế hiển thị', 'role_label', r.role_label, '', 'Để trống = tự tính theo gốc đang xem (vd. "Con trai trưởng", "Cháu dâu").')
+      + '<label class="gp-field"><span>Tài khoản đăng nhập</span>'
+      + '<input class="gp-input" name="account_username" list="gpAccountList" value="' + esc(r.account_username || '') + '" placeholder="Chưa gắn" autocomplete="off" spellcheck="false">'
+      + '<datalist id="gpAccountList"></datalist>'
+      + '<small>Người này đăng nhập sẽ thấy cây bên nội / ngoại của mình.</small></label>'
       + unionSel
       + (isChiPerson ? field('Tên chi', 'branch_name', r.branch_name, '', 'Vd. "Chi trưởng", "Chi út"') + field('Màu chi', 'branch_color', r.branch_color || (p && p.branch ? p.branch.color : '#a63d2a'), 'type="color"') : '')
       + '</div></div>'
@@ -348,6 +378,13 @@ var GPAdmin = (function(){
     var form = ov.querySelector('form'), err = ov.querySelector('.gp-error');
     var avatarFile = null;
     form.full_name.focus();
+    GP.listAccounts().then(function(list){
+      var dl = ov.querySelector('#gpAccountList'); if (!dl) return;
+      dl.innerHTML = list.map(function(a){
+        var who = GP.personByAccount(a.username);
+        return '<option value="' + esc(a.username) + '">' + esc((a.fullname || '') + (who && who.id !== ctx.id ? ' — đang gắn với ' + who.name : '')) + '</option>';
+      }).join('');
+    });
 
     ov.addEventListener('click', function(e){
       if (e.target === ov || e.target.closest('[data-close]')) { ov.remove(); return; }
@@ -445,9 +482,17 @@ var GPAdmin = (function(){
       }
       if (form.branch_name) { f.branch_name = form.branch_name.value; f.branch_color = form.branch_color.value; }
       f.gender = form.querySelector('[name=gender]:checked').value;
-      f.is_inlaw = form.is_inlaw.checked;
+      // Dâu/rể không nhập tay nữa: tự tính theo gốc đang xem. Chỉ ghi gợi ý khi tạo mới.
+      if (!editing) f.is_inlaw = ctx.mode === 'spouse';
+      var acc = form.account_username.value.trim(), accTaken = null;
+      if (acc !== String(r.account_username || '')) {
+        accTaken = acc ? GP.personByAccount(acc) : null;
+        if (accTaken && accTaken.id === ctx.id) accTaken = null;
+        f.account_username = acc;
+      }
 
       var problem = !f.full_name.trim() ? 'Chưa nhập họ tên.'
+        : accTaken ? 'Tài khoản "' + acc + '" đang gắn với ' + accTaken.name + '.'
         : (f.birth_date && f.death_date && f.death_date < f.birth_date) ? 'Ngày mất trước ngày sinh.'
         : (f.birth_year && f.death_year && f.death_year < f.birth_year) ? 'Năm mất nhỏ hơn năm sinh.'
         : (!!f.death_lunar_day !== !!f.death_lunar_month) ? 'Ngày mất âm lịch cần cả ngày và tháng.'
@@ -482,6 +527,187 @@ var GPAdmin = (function(){
     openDetail(id, true);
     var el = document.getElementById('person-' + id);
     if (el) { el.classList.add('highlight'); setTimeout(function(){ el.classList.remove('highlight'); }, 2400); }
+  }
+
+  /* =====================================================
+     Cha mẹ của một người (thêm đời trên): 2 ô Cha / Mẹ có gợi ý tên.
+     Chọn người đã có trong gia phả, hoặc "+ Tạo mới". Biết một người cũng được.
+     ===================================================== */
+  function openParentsEditor(childId){
+    var c = people[childId]; if (!c) return;
+    var curF = GP.fatherOf(childId), curM = GP.motherOf(childId);
+    var sel = { father:curF ? { id:curF.id } : null, mother:curM ? { id:curM.id } : null };
+    var touched = { father:false, mother:false };
+    function col(key, label){
+      return '<div class="gp-parent-col" data-col="' + key + '">'
+        + '<span class="gp-parent-label">' + label + '</span>'
+        + '<div class="kin-combo gp-combo" data-combo="' + key + '">'
+        + '<span class="kin-combo-photo photo" aria-hidden="true"></span>'
+        + '<input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="Gõ tên ' + label.toLowerCase() + '…" autocomplete="off" spellcheck="false" aria-label="' + label + ' của ' + esc(c.name) + '">'
+        + '<span class="kin-combo-caret" aria-hidden="true">▾</span>'
+        + '<ul class="kin-list" role="listbox" hidden></ul></div>'
+        + '<div class="gp-parent-info"></div>'
+        + '<div class="gp-new-fields" hidden><span class="gp-new-tag">Người mới</span>'
+        + '<label class="gp-field"><span>Năm sinh</span><input class="gp-input" type="number" name="' + key + '_birth" min="1000" max="2100" placeholder="Không rõ" inputmode="numeric"></label>'
+        + '<label class="gp-check"><input type="checkbox" name="' + key + '_dead" checked> Đã mất</label></div>'
+        + '<button type="button" class="gp-link" data-clear="' + key + '" hidden>Bỏ chọn</button>'
+        + '</div>';
+    }
+    var ov = modal('<button type="button" class="close" data-close aria-label="Đóng">×</button>'
+      + '<h3 class="gp-modal-title">Cha mẹ của ' + esc(c.name) + '</h3>'
+      + '<p class="gp-note">Gõ tên để <b>chọn người đã có</b> trong gia phả (tránh nhập trùng một người hai lần). Chưa có thì chọn <b>“+ Tạo mới”</b>. '
+      + 'Mới biết một người cũng được, người còn lại thêm sau.</p>'
+      + '<div class="gp-parents">' + col('father', 'Cha') + col('mother', 'Mẹ') + '</div>'
+      + '<p class="gp-error" hidden></p>'
+      + '<div class="gp-modal-actions"><button type="button" class="tool-btn" data-close>Huỷ</button>'
+      + '<button type="button" class="tool-btn primary" data-save>Lưu cha mẹ</button></div>', 'wide gp-parents-modal');
+    var err = ov.querySelector('.gp-error');
+    var combos = {};
+
+    function meta(p){
+      var bits = [];
+      if (p.born) bits.push('sinh ' + p.born);
+      if (p.parentIds.length) bits.push('con của ' + namesOf(p.parentIds));
+      if (p.spouseIds.length) bits.push((p.sex === 'male' ? 'vợ: ' : 'chồng: ') + namesOf(p.spouseIds));
+      if (p.childIds.length) bits.push(p.childIds.length + ' con');
+      return bits.join(' · ') || 'Chưa có cha mẹ, vợ/chồng trên cây';
+    }
+    function setupCombo(key, sex){
+      var root = ov.querySelector('[data-combo="' + key + '"]'), input = root.querySelector('input');
+      var list = root.querySelector('.kin-list'), photo = root.querySelector('.kin-combo-photo');
+      var colEl = ov.querySelector('[data-col="' + key + '"]'), extra = colEl.querySelector('.gp-new-fields');
+      var info = colEl.querySelector('.gp-parent-info'), clearBtn = colEl.querySelector('[data-clear]');
+      var otherKey = key === 'father' ? 'mother' : 'father';
+      var items = [], active = 0;
+      function show(){
+        var v = sel[key];
+        if (v && v.id) {
+          var p = people[v.id];
+          input.value = p.name; photo.innerHTML = avatar(p); root.dataset.sex = p.sex;
+          info.textContent = meta(p); extra.hidden = true;
+        } else if (v && v.name) {
+          input.value = v.name; photo.innerHTML = '<span class="gp-new-dot">+</span>'; root.dataset.sex = sex;
+          info.textContent = v.ambiguous ? 'Có nhiều người tên "' + v.name + '" — hãy chọn đúng người trong danh sách, hoặc chọn "+ Tạo mới".' : '';
+          extra.hidden = !!v.ambiguous;
+        } else {
+          input.value = ''; photo.innerHTML = ''; delete root.dataset.sex; info.textContent = ''; extra.hidden = true;
+        }
+        clearBtn.hidden = !v;
+      }
+      function candidates(q){
+        var nq = norm(q.trim());
+        var other = sel[otherKey] && sel[otherKey].id ? people[sel[otherKey].id] : null;
+        var pref = other ? other.spouseIds : [];   // vợ/chồng của người bên kia lên đầu
+        var out = all.filter(function(p){
+          if (p.sex !== sex || p.id === childId || GP.isDescendant(childId, p.id)) return false;
+          return !nq || norm(p.name + ' ' + (p.raw.other_names || '')).indexOf(nq) >= 0;
+        }).sort(function(a, b){
+          var pa = pref.indexOf(a.id) >= 0 ? 0 : 1, pb = pref.indexOf(b.id) >= 0 ? 0 : 1;
+          return pa - pb || a.name.localeCompare(b.name, 'vi');
+        }).slice(0, 40).map(function(p){ return { p:p, pref:pref.indexOf(p.id) >= 0 }; });
+        if (nq) out.push({ create:q.trim() });
+        return out;
+      }
+      function render(){
+        list.innerHTML = items.length ? items.map(function(it, i){
+          if (it.create) {
+            return '<li role="option" class="kin-opt gp-create' + (i === active ? ' active' : '') + '" data-i="' + i + '">'
+              + '<span class="photo gp-new-dot">+</span><span class="kin-opt-text"><b>Tạo mới: “' + esc(it.create) + '”</b>'
+              + '<small>Thêm người mới làm ' + (sex === 'male' ? 'cha' : 'mẹ') + ' của ' + esc(c.name) + '</small></span></li>';
+          }
+          var p = it.p;
+          return '<li role="option" class="kin-opt ' + p.sex + (i === active ? ' active' : '') + (sel[key] && sel[key].id === p.id ? ' chosen' : '') + '" data-i="' + i + '">'
+            + '<span class="photo' + (p.died ? ' deceased' : '') + '">' + avatar(p) + '</span>'
+            + '<span class="kin-opt-text"><b>' + esc(p.name) + (it.pref ? ' <em class="gp-pref">' + (sex === 'female' ? 'vợ' : 'chồng') + ' của ' + esc(people[sel[otherKey].id].name) + '</em>' : '') + '</b>'
+            + '<small>' + esc(meta(p)) + '</small></span></li>';
+        }).join('') : '<li class="kin-none">Gõ tên để tìm, hoặc tạo người mới</li>';
+        var a = list.querySelector('.kin-opt.active'); if (a) a.scrollIntoView({ block:'nearest' });
+      }
+      function open(){
+        items = candidates(input.value); active = 0; render();
+        list.hidden = false; root.classList.add('open'); input.setAttribute('aria-expanded', 'true');
+      }
+      function close(){
+        list.hidden = true; root.classList.remove('open'); input.setAttribute('aria-expanded', 'false');
+        show();
+      }
+      function pick(i){
+        var it = items[i]; if (!it) return;
+        sel[key] = it.create ? { name:it.create } : { id:it.p.id };
+        touched[key] = true;
+        close();
+        // Chọn cha có sẵn mà ông chỉ có một vợ (hoặc ngược lại) → tự điền người kia, sửa được
+        if (it.p && !touched[otherKey] && !sel[otherKey] && it.p.spouseIds.length === 1) {
+          sel[otherKey] = { id:it.p.spouseIds[0] };
+          combos[otherKey].show();
+        }
+      }
+      input.addEventListener('focus', function(){ input.select(); open(); });
+      input.addEventListener('input', open);
+      // Gõ tên rồi bấm ra ngoài / bấm Lưu mà chưa chọn trong danh sách: ghi nhận ngay (blur chạy trước click Lưu)
+      // — trùng đúng tên một người có sẵn thì chọn người đó, không thì là người mới; xóa trống = bỏ chọn.
+      function commitTyped(){
+        var text = input.value.trim(), v = sel[key];
+        var curName = v ? (v.id ? people[v.id].name : v.name) : '';
+        if (text === curName) return;
+        touched[key] = true;
+        if (!text) { sel[key] = null; return; }
+        var nq = norm(text);
+        var exact = all.filter(function(p){
+          return p.sex === sex && p.id !== childId && norm(p.name) === nq && !GP.isDescendant(childId, p.id);
+        });
+        sel[key] = exact.length === 1 ? { id:exact[0].id } : { name:text, ambiguous:exact.length > 1 };
+      }
+      input.addEventListener('blur', function(){ commitTyped(); setTimeout(close, 120); });
+      input.addEventListener('keydown', function(e){
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) open(); else { active = Math.min(items.length - 1, active + 1); render(); } }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); render(); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (!list.hidden) { pick(active); input.blur(); } }
+        else if (e.key === 'Escape') { e.stopPropagation(); close(); input.blur(); }
+      });
+      list.addEventListener('mousedown', function(e){
+        e.preventDefault();
+        var li = e.target.closest('.kin-opt'); if (li) { pick(Number(li.dataset.i)); input.blur(); }
+      });
+      root.querySelector('.kin-combo-caret').addEventListener('mousedown', function(e){
+        e.preventDefault(); if (list.hidden) input.focus(); else input.blur();
+      });
+      clearBtn.addEventListener('click', function(){ sel[key] = null; touched[key] = true; show(); });
+      show();
+      return { show:show };
+    }
+    combos.father = setupCombo('father', 'male');
+    combos.mother = setupCombo('mother', 'female');
+    ov.querySelector('[data-combo="' + (sel.father ? 'mother' : 'father') + '"] input').focus();
+
+    ov.addEventListener('click', async function(e){
+      if (e.target === ov || e.target.closest('[data-close]')) { ov.remove(); return; }
+      if (!e.target.closest('[data-save]')) return;
+      err.hidden = true;
+      var amb = ['father', 'mother'].filter(function(k){ return sel[k] && sel[k].ambiguous; })[0];
+      if (amb) { err.textContent = 'Có nhiều người tên "' + sel[amb].name + '" — hãy chọn đúng người ' + (amb === 'father' ? 'cha' : 'mẹ') + ' trong danh sách.'; err.hidden = false; return; }
+      var spec = {};
+      ['father', 'mother'].forEach(function(k){
+        var v = sel[k]; if (!v) return;
+        if (v.id) { spec[k] = { id:v.id }; return; }
+        var by = ov.querySelector('[name="' + k + '_birth"]').value;
+        spec[k] = { fields:{ full_name:v.name, birth_year:by ? Number(by) : null, is_deceased:ov.querySelector('[name="' + k + '_dead"]').checked } };
+      });
+      if (!spec.father && !spec.mother) { err.textContent = 'Chưa chọn cha hoặc mẹ.'; err.hidden = false; return; }
+      var fId = spec.father && spec.father.id, mId = spec.mother && spec.mother.id;
+      if (fId === (curF && curF.id) && mId === (curM && curM.id) && !!spec.father === !!curF && !!spec.mother === !!curM) { ov.remove(); return; }
+      var dropped = (curF && fId !== curF.id) || (curM && mId !== curM.id);
+      if (dropped && !(await confirmBox('Đổi cha mẹ của <b>' + esc(c.name) + '</b>?<br><small>Hiện đang là con của ' + esc(namesOf(c.parentIds)) + '.</small>', 'Đổi cha mẹ'))) return;
+      var btn = ov.querySelector('[data-save]'); btn.disabled = true;
+      try {
+        await busy('Đang lưu…', function(){ return GP.setParents(childId, spec); });
+        ov.remove();
+        toast('Đã cập nhật cha mẹ của ' + c.name, 'ok');
+        afterPersonChange(childId);
+      } catch (e2) {
+        btn.disabled = false; err.textContent = e2.message; err.hidden = false;
+      }
+    });
   }
 
   async function deletePerson(id){
@@ -578,8 +804,7 @@ var GPAdmin = (function(){
     var u = unionId ? unions[unionId] : null;
     var parentsTxt = u ? [u.a, u.b].filter(Boolean).map(function(x){ return people[x].name; }).join(' & ') : target.name;
     var msg = 'Đặt <b>' + esc(child.name) + '</b> làm con của <b>' + esc(parentsTxt) + '</b>?'
-      + (child.parentIds.length ? '<br><small>Hiện đang là con của ' + esc(namesOf(child.parentIds)) + '.</small>' : '')
-      + (child.inlaw ? '<br><small>Người này đang ghi là dâu/rể — sẽ chuyển thành người trong họ.</small>' : '');
+      + (child.parentIds.length ? '<br><small>Hiện đang là con của ' + esc(namesOf(child.parentIds)) + '.</small>' : '');
     if (!(await confirmBox(msg, 'Đặt làm con'))) return;
     await busy('Đang cập nhật cây…', function(){ return GP.moveChild(child.id, target.id, unionId); });
     toast('Đã chuyển ' + child.name, 'ok');
@@ -760,7 +985,7 @@ var GPAdmin = (function(){
     if (a === 'edit') openPersonEditor({ mode:'edit', id:id });
     else if (a === 'add-child') openPersonEditor({ mode:'child', parentId:id });
     else if (a === 'add-spouse') openPersonEditor({ mode:'spouse', personId:id });
-    else if (a === 'add-parent') openPersonEditor({ mode:'parent', childId:id });
+    else if (a === 'add-parent') openParentsEditor(id);
     else if (a === 'add-root') openPersonEditor({ mode:'root' });
     else if (a === 'delete') deletePerson(id);
     else if (a === 'remove-avatar') {
@@ -812,5 +1037,6 @@ var GPAdmin = (function(){
     if (busyCount > 0) { e.preventDefault(); e.returnValue = ''; }
   });
 
-  return { applyRole:applyRole, isAdmin:isAdmin, toast:toast, openPersonEditor:openPersonEditor, openEventEditor:openEventEditor };
+  return { applyRole:applyRole, isAdmin:isAdmin, session:session, toast:toast, openPersonEditor:openPersonEditor,
+           openParentsEditor:openParentsEditor, openEventEditor:openEventEditor };
 })();

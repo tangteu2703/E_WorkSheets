@@ -233,6 +233,15 @@ create policy "gp_media_update" on storage.objects
 create policy "gp_media_delete" on storage.objects
   for delete using (bucket_id = 'gia-pha-media');
 
+-- ------------------------------------------------------------
+--  Nâng cấp: gắn tài khoản đăng nhập (bảng accounts) với một người trong gia phả.
+--  Người đăng nhập sẽ thấy cây bên nội / bên ngoại của chính mình.
+--  Database đã chạy file này từ trước: chỉ cần chạy riêng 2 lệnh dưới.
+-- ------------------------------------------------------------
+alter table public.gp_persons add column if not exists account_username text;
+create unique index if not exists gp_persons_account_username_idx
+  on public.gp_persons (lower(account_username)) where account_username is not null;
+
 -- Kiểm tra
 select table_name from information_schema.tables
  where table_schema = 'public' and table_name like 'gp\_%' order by table_name;
